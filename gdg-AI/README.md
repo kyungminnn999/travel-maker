@@ -112,8 +112,39 @@ pip install -r requirements.txt
 > Google AI Studio에서 발급한 Gemini API 키와 VectorDB 접속 정보를 `.env`에 넣습니다. `.env`는 커밋하지 않습니다.
 
 ```shell
-{실행 명령어}
+# gdg-AI/.env
+GOOGLE_API_KEY=발급받은_키
+GEMINI_MODEL=gemini-3.6-flash   # 선택. 기본값 gemini-3.6-flash
 ```
+
+### 4. 테스트 · 서버 실행
+
+> 테스트는 가짜 LLM을 써서 API 키 없이 돌아갑니다. 서버는 실제 Gemini를 호출합니다.
+
+```shell
+python -X utf8 -m pytest -q
+uvicorn travel_ai.api:app --reload      # http://localhost:8000/docs 에서 요청·응답 형식 확인
+```
+
+---
+
+## 🔌 API (BE 연동용)
+
+| 메서드 | 경로 | 설명 |
+| :---: | :--- | :--- |
+| `GET` | `/health` | 상태 확인 |
+| `POST` | `/itineraries` | 동행자 전원의 퀴즈 응답 + S05 조건 → 일정 (S10). 요청 예시: `examples/tokyo_request.json` |
+
+`/itineraries` 응답 (실제 Gemini 기준 1회 30~60초):
+
+| 상태 | `code` | `retryable` | 의미 → 화면 |
+| :---: | :--- | :---: | :--- |
+| 200 | - | - | 일정 생성 성공 → S10 |
+| 400 | `UNSUPPORTED_CITY` | false | 장소 데이터가 없는 도시 (현재 도쿄만) |
+| 422 | - | false | 요청 형식 오류 (FastAPI 기본 형식) |
+| 502 | `GENERATION_FAILED` | true | AI가 3번 시도해도 규칙에 맞는 일정을 못 만듦 → S09 재시도 |
+| 503 | `LLM_UNAVAILABLE` | true | Gemini 과부하·한도 초과·타임아웃 → S09 재시도 |
+| 500 | `LLM_ERROR` | false | API 키 등 설정 문제 |
 
 ---
 

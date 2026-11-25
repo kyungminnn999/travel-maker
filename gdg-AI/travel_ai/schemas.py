@@ -122,3 +122,11 @@ class ItineraryResponse(_Model):
     destination: str
     city: str
     days: list[Day] = Field(min_length=1)
+
+
+class ErrorResponse(_Model):
+    """일정 생성 실패 응답 (S09 생성 실패/재시도 화면)."""
+
+    code: Literal["UNSUPPORTED_CITY", "GENERATION_FAILED", "LLM_UNAVAILABLE", "LLM_ERROR"]
+    message: str
+    retryable: bool  # true 면 같은 요청으로 다시 시도해 볼 만하다 (S09 재시도 버튼)
