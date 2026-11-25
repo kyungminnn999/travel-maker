@@ -22,12 +22,13 @@ SYSTEM_PROMPT = """너는 동행자들의 서로 다른 취향을 조율해 일�
 한 사람에게 치우치지 않고, 인기순이 아니라 동행자 모두의 예상 만족도를 기준으로 고른다.
 
 일정 항목의 mode 규칙:
-- common: 모두가 좋아하는 컨셉(공통 컨셉)의 장소에 함께 간다.
-- alternate: 차이 컨셉 중 mode 가 alternate 인 것. 한 사람의 취향 장소에 다 같이 가며, pickedBy 에 그 취향의 주인 id 를 넣는다. 하루 안에서 서로의 취향이 번갈아 나오게 한다.
+- common: 공통 컨셉(comparison.common, 모든 참여자가 고른 컨셉)의 장소에만 쓴다. 공통 컨셉이 없거나 다 썼으면 common 대신 alternate 를 쓴다.
+- alternate: 한 사람의 취향 장소에 다 같이 가며, pickedBy 에 그 컨셉을 고른 참여자 id 를 넣는다. 차이 컨셉 중 mode 가 alternate 인 것을 먼저 쓰고, separate 한도를 넘는 separate 컨셉도 alternate 로 쓸 수 있다. 하루 안에서 서로의 취향이 번갈아, 사람별로 고르게 나오게 한다.
 - separate: 차이 컨셉 중 mode 가 separate 인 것. 같은 시간대에 그룹별로 다른 장소에 간다. separate 배열에 그룹을 2개 이상 넣고, 모든 참여자가 정확히 한 그룹에 속해야 한다.
 
 지켜야 할 것:
-- 장소는 반드시 후보 목록의 id 로만 고른다. 목록에 없는 장소를 만들지 않는다. place.concept 은 그 장소의 concepts 중 하나다.
+- 장소는 반드시 후보 목록의 id 로만 고른다. 목록에 없는 장소를 만들지 않는다.
+- 장소는 그곳에 가는 사람의 취향이어야 한다: common 은 전원, alternate 는 pickedBy 전원, separate 는 그룹원 전원이 고른 컨셉(participants[].concepts)을 그 장소의 concepts 에 가지고 있어야 한다. place.concept 은 그 컨셉이다.
 - 하루 separate 항목은 최대 {max_separate}개.
 - 하루 일정은 약 {items_per_day}개, 시간은 "HH:MM" 24시간제, 겹치지 않게 오름차순.
 - 이동 수단({transport})을 고려해 하루 일정은 가까운 권역(area)끼리 묶는다. 근교 장소는 하루를 통째로 쓸 때만 넣는다.
@@ -77,21 +78,27 @@ def generate_itinerary(request: ItineraryRequest, llm, max_attempts: int = 3) ->
     messages = build_messages(request)
     error = None
     for _ in range(max_attempts):
-        reply = llm.invoke(messages)
+        text = llm.invoke(messages).text  # content 가 문자열이든 블록 리스트든 텍스트만
         try:
-            itinerary = ItineraryResponse.model_validate_json(_strip_code_fence(reply.content))
+            itinerary = ItineraryResponse.model_validate_json(_strip_code_fence(text))
             _hydrate_and_check(itinerary, request)
             return itinerary
         except (ValidationError, ValueError) as e:
             error = e
-            messages = messages + [AIMessage(reply.content), HumanMessage(f"출력에 문제가 있다. 고쳐서 JSON 전체를 다시 출력해라.\n{e}")]
+            messages = messages + [AIMessage(text), HumanMessage(f"출력에 문제가 있다. 고쳐서 JSON 전체를 다시 출력해라.\n{e}")]
     raise ItineraryGenerationError(str(error))
 
 
 def _hydrate_and_check(itinerary: ItineraryResponse, request: ItineraryRequest) -> None:
-    """규칙 위반 시 ValueError. 통과하면 장소 이름·좌표를 후보 데이터로 덮어쓴다."""
+    """규칙 위반 시 ValueError. 통과하면 장소 이름·좌표를 후보 데이터로 덮어쓴다.
+
+    장소는 그곳에 가는 사람(common 은 전원, alternate 는 pickedBy, separate 는 그룹원)이
+    모두 고른 컨셉이어야 하고, place.concept 은 그중 하나로 맞춘다.
+    """
     catalog = {p["id"]: p for p in load_places(request.city)}
     participant_ids = {p.id for p in request.participants}
+    name_of = {p.id: p.name for p in request.participants}
+    liked = {p.id: {c["name"] for c in build_profile(p.quiz_selections)["concepts"]} for p in request.participants}
     expected_dates = [request.start_date + dt.timedelta(days=i) for i in range(_day_count(request))]
     problems = []
 
@@ -107,21 +114,36 @@ def _hydrate_and_check(itinerary: ItineraryResponse, request: ItineraryRequest) 
             problems.append(f"{day.day}일차 일정 시간이 오름차순이 아니다.")
 
         for item in day.schedule:
-            places = [item.place] if item.place else [g.place for g in item.separate or []]
-            for place in places:
+            # (장소, 그 장소에 가는 사람들, 그 장소를 고른 근거가 되는 사람들)
+            if item.mode == "common":
+                visits = [(item.place, participant_ids)]
+            elif item.mode == "alternate":
+                visits = [(item.place, item.picked_by)]
+                if not set(item.picked_by) <= participant_ids:
+                    problems.append(f"{item.title}: pickedBy 에 없는 참여자 id 가 있다.")
+                    visits = []
+            else:
+                visits = [(g.place, g.participant_ids) for g in item.separate]
+                members = [pid for g in item.separate for pid in g.participant_ids]
+                if sorted(members) != sorted(participant_ids):
+                    problems.append(f"{item.title}: separate 그룹은 모든 참여자를 정확히 한 번씩 포함해야 한다.")
+                    visits = []
+
+            for place, who in visits:
                 if place.id not in catalog:
                     problems.append(f"'{place.id}' 는 후보 목록에 없는 장소다.")
                     continue
                 src = catalog[place.id]
                 place.name, place.lat, place.lng = src["name"], src["lat"], src["lng"]
-                if place.concept not in src["concepts"]:
-                    place.concept = src["concepts"][0]
-            if item.mode == "alternate" and not set(item.picked_by) <= participant_ids:
-                problems.append(f"{item.title}: pickedBy 에 없는 참여자 id 가 있다.")
-            if item.mode == "separate":
-                members = [pid for g in item.separate for pid in g.participant_ids]
-                if sorted(members) != sorted(participant_ids):
-                    problems.append(f"{item.title}: separate 그룹은 모든 참여자를 정확히 한 번씩 포함해야 한다.")
+                matches = [c for c in src["concepts"] if all(c in liked[pid] for pid in who)]
+                if matches:
+                    if place.concept not in matches:
+                        place.concept = matches[0]
+                elif item.mode == "common":
+                    problems.append(f"{item.title}: '{src['name']}' 는 모두가 고른 컨셉(공통 컨셉)의 장소가 아니다. 공통 컨셉이 없으면 alternate 로 바꿔라.")
+                else:
+                    names = ", ".join(name_of[pid] for pid in who)
+                    problems.append(f"{item.title}: '{src['name']}' ({src['concepts']}) 는 {names} 의 취향이 아니다.")
 
     if problems:
         raise ValueError("\n".join(problems))
@@ -150,7 +172,7 @@ if __name__ == "__main__":
     load_dotenv()
     req = ItineraryRequest.model_validate_json(Path(sys.argv[1]).read_text(encoding="utf-8"))
     model = ChatGoogleGenerativeAI(
-        model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+        model=os.getenv("GEMINI_MODEL", "gemini-3.6-flash"),
         temperature=0.7,
         response_mime_type="application/json",
     )

@@ -3,6 +3,7 @@ import json
 
 import pytest
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
+from langchain_core.messages import AIMessage
 
 from travel_ai.generator import ItineraryGenerationError, build_context, build_messages, generate_itinerary
 from travel_ai.schemas import ItineraryRequest
@@ -68,9 +69,26 @@ def test_generate_hydrates_places_from_catalog():
     assert (sensoji.name, sensoji.lat, sensoji.lng) == ("센소지", 35.7148, 139.7967)
 
 
+def test_concept_is_fixed_to_one_the_people_picked():
+    reply = copy.deepcopy(GOOD)
+    reply["days"][0]["schedule"][1]["place"]["concept"] = "유적지"  # 박물관은 유적지이기도 하지만 민지는 '전시'를 골랐다
+    museum = generate_itinerary(REQUEST, fake(reply)).days[0].schedule[1].place
+
+    assert museum.concept == "전시"
+
+
 def test_strips_code_fence():
     reply = "```json\n" + json.dumps(GOOD, ensure_ascii=False) + "\n```"
     assert generate_itinerary(REQUEST, fake(reply)).city == "도쿄"
+
+
+def test_accepts_content_block_list():
+    # Gemini 3.x 는 content 를 [{"type": "text", "text": ...}] 블록 리스트로 돌려준다
+    class BlockLLM:
+        def invoke(self, messages):
+            return AIMessage(content=[{"type": "text", "text": json.dumps(GOOD, ensure_ascii=False)}])
+
+    assert generate_itinerary(REQUEST, BlockLLM()).city == "도쿄"
 
 
 def test_retries_with_error_feedback_then_succeeds():
@@ -90,6 +108,13 @@ def test_retries_with_error_feedback_then_succeeds():
     (lambda d: d["days"][0]["schedule"].append(copy.deepcopy(d["days"][0]["schedule"][2]) | {"time": "17:00", "endTime": "18:00"}), "separate 항목이 2개"),
     (lambda d: d["days"][0]["schedule"][1].update(time="09:00"), "오름차순"),
     (lambda d: d["days"][0]["schedule"][0].update(pickedBy=["ghost"]), "pickedBy"),
+    # 공통 컨셉(카페 투어)이 아닌 장소를 common 으로
+    (lambda d: d["days"][0]["schedule"][0].update(mode="common", pickedBy=None), "모두가 고른 컨셉"),
+    # 센소지(유적지·대표 명소)는 민지 취향이 아니다
+    (lambda d: d["days"][0]["schedule"][0].update(pickedBy=["friend"]), "민지"),
+    # 분리 그룹에 맞지 않는 장소
+    (lambda d: d["days"][0]["schedule"][2]["separate"][0].update(participantIds=["friend"]) or
+               d["days"][0]["schedule"][2]["separate"][1].update(participantIds=["me"]), "취향이 아니다"),
 ])
 def test_rule_violations_fail_after_retries(mutate, message):
     bad = copy.deepcopy(GOOD)
