@@ -68,6 +68,7 @@ ScheduleMode = Literal["common", "separate", "alternate"]
 
 
 class Place(_Model):
+    id: str  # places 데이터의 장소 id
     name: str
     lat: float
     lng: float

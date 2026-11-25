@@ -14,9 +14,9 @@ REQUEST = {
     "conditions": {"companion": "친구", "transport": "대중교통", "budget": "50만원-100만원", "tempo": "적당히"},
 }
 
-SENSOJI = {"name": "센소지", "lat": 35.7148, "lng": 139.7967, "concept": "유적지"}
-KAPPABASHI = {"name": "갓파바시", "lat": 35.7127, "lng": 139.7880, "concept": "쇼핑 유형"}
-SUMIDA = {"name": "스미다 공원", "lat": 35.7126, "lng": 139.8023, "concept": "계절 경관"}
+SENSOJI = {"id": "sensoji", "name": "센소지", "lat": 35.7148, "lng": 139.7967, "concept": "유적지"}
+KAPPABASHI = {"id": "kappabashi", "name": "갓파바시", "lat": 35.7127, "lng": 139.7880, "concept": "쇼핑 유형"}
+SUMIDA = {"id": "sumida-park", "name": "스미다 공원", "lat": 35.7126, "lng": 139.8023, "concept": "계절 경관"}
 
 # mockItinerary.js 의 Day 1 을 새 형식으로 옮긴 것
 RESPONSE = {
