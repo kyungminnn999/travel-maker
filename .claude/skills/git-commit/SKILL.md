@@ -46,8 +46,13 @@ git log --oneline -10
 | 영역 | 명령 (해당 폴더에서) |
 |---|---|
 | `gdg-frontend/` | `npm run lint`, 필요 시 `npm run build` |
-| `gdg-AI/` | `python -X utf8 -m pytest -q` |
+| `gdg-AI/` | `.venv/Scripts/python -X utf8 -m pytest -q` |
 | 문서만 변경 | 생략 |
+
+`gdg-AI` 테스트는 LangChain·pydantic 등이 필요해서 전역 Python으로 돌리면 import 에러가 난다. 반드시 `gdg-AI/.venv`의 Python을 쓴다.
+- `.venv`가 없으면 먼저 만든다: `python -m venv .venv` → `.venv/Scripts/python -m pip install -r requirements.txt`
+- 테스트는 실제 Gemini를 호출하지 않는다(가짜 LLM 사용). API 키나 네트워크 문제로 실패할 일이 없으니, 실패하면 코드 문제로 보고 커밋을 멈춘다.
+- `gdg-AI/.env`에는 `GOOGLE_API_KEY`가 들어 있다. gitignore 되어 있지만 `git add -f` 등으로 섞이지 않았는지 `git diff --cached --name-only`로 한 번 더 확인한다.
 
 ## 5. 커밋 메시지
 

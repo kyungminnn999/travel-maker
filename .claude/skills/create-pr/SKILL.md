@@ -41,7 +41,7 @@ git diff --stat origin/main...HEAD
 | 영역 | 명령 (해당 폴더에서) |
 |---|---|
 | `gdg-frontend/` | `npm run lint`, `npm run build` |
-| `gdg-AI/` | `python -X utf8 -m pytest -q` |
+| `gdg-AI/` | `.venv/Scripts/python -X utf8 -m pytest -q` |
 
 ## 4. 제목과 본문
 
@@ -60,7 +60,7 @@ git diff --stat origin/main...HEAD
 <S03, S04 등. 없으면 "없음">
 
 ## 테스트
-- [x] <실행한 명령과 결과, 예: `python -X utf8 -m pytest -q` — 10 passed>
+- [x] <실행한 명령과 결과, 예: `.venv/Scripts/python -X utf8 -m pytest -q` — 10 passed>
 
 ## 리뷰 포인트 / 확인 필요
 - <임의로 정한 가정, 다른 직렬과 맞춰야 할 인터페이스, 후속 작업>
