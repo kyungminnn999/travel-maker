@@ -1,6 +1,105 @@
 const asset = (name) => `${import.meta.env.BASE_URL}assets/${name}.png`;
 
-export const QUIZ_QUESTION_KEYS = ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9"];
+export const QUIZ_SCHEMA = [
+  {
+    questionKey: "Q_DESTINATION",
+    legacyKey: "q1",
+    options: [
+      { key: "MOUNTAIN", label: "산" },
+      { key: "CAMPING", label: "캠핑" },
+      { key: "SEA", label: "바다" },
+      { key: "CITY", label: "도심" },
+    ],
+  },
+  {
+    questionKey: "Q_PLACE",
+    legacyKey: "q2",
+    options: [
+      { key: "LANDMARK", label: "랜드마크" },
+      { key: "HISTORIC_SITE", label: "유적지" },
+      { key: "SCENIC_VIEW", label: "자연경관" },
+      { key: "ISLAND", label: "섬" },
+    ],
+  },
+  {
+    questionKey: "Q_TIME",
+    legacyKey: "q3",
+    options: [
+      { key: "EXHIBITION", label: "전시관람" },
+      { key: "TREKKING", label: "트레킹·등산" },
+      { key: "SCENIC_TRAIN", label: "촬영지 탐방" },
+      { key: "NIGHT_VIEW", label: "야경" },
+    ],
+  },
+  {
+    questionKey: "Q_FOOD",
+    legacyKey: "q4",
+    options: [
+      { key: "LOCAL_FOOD", label: "로컬 음식" },
+      { key: "FINE_DINING", label: "파인다이닝" },
+      { key: "CAFE_TOUR", label: "카페 투어" },
+      { key: "MARKET_FOOD", label: "시장 먹거리" },
+    ],
+  },
+  {
+    questionKey: "Q_EVENING",
+    legacyKey: "q5",
+    options: [
+      { key: "LOCAL_PUB", label: "로컬 술집" },
+      { key: "WINE_BAR", label: "와인바" },
+      { key: "LOCAL_RESTAURANT", label: "로컬 식당" },
+      { key: "NIGHT_MARKET", label: "야시장" },
+    ],
+  },
+  {
+    questionKey: "Q_ACCOMMODATION",
+    legacyKey: "q6",
+    options: [
+      { key: "CAMPGROUND", label: "캠핑장" },
+      { key: "HOTEL_RESORT", label: "호텔·리조트" },
+      { key: "GUESTHOUSE", label: "게스트하우스" },
+      { key: "CAPSULE_HOTEL", label: "가성비 숙소" },
+    ],
+  },
+  {
+    questionKey: "Q_EXPERIENCE",
+    legacyKey: "q7",
+    options: [
+      { key: "LOCAL_FESTIVAL", label: "지역 축제" },
+      { key: "CRAFT_MAKING", label: "공예 만들기" },
+      { key: "EXTREME_SPORTS", label: "익스트림 스포츠" },
+      { key: "RURAL_EXPERIENCE", label: "농촌 체험" },
+    ],
+  },
+  {
+    questionKey: "Q_FREE_TIME",
+    legacyKey: "q8",
+    options: [
+      { key: "SHOPPING", label: "쇼핑" },
+      { key: "PERFORMANCE", label: "공연 관람" },
+      { key: "WATER_PLAY", label: "물놀이" },
+      { key: "ALLEY_WALK", label: "골목 산책" },
+    ],
+  },
+  {
+    questionKey: "Q_RELAXATION",
+    legacyKey: "q9",
+    options: [
+      { key: "MEDITATION_YOGA", label: "명상·리트릿" },
+      { key: "HOT_SPRING_SPA", label: "온천·스파" },
+      { key: "ANIMAL_INTERACTION", label: "동물 교감" },
+      { key: "THEME_PARK", label: "놀이시설" },
+    ],
+  },
+];
+
+export const QUIZ_QUESTION_KEYS = QUIZ_SCHEMA.map((item) => item.questionKey);
+
+const OPTION_LABEL_BY_KEY = new Map(
+  QUIZ_SCHEMA.flatMap((question) =>
+    question.options.map((option) => [option.key, option.label]),
+  ),
+);
 
 const BUDGET_AMOUNT_BY_LABEL = {
   "50만원 이하": 500_000,
@@ -63,12 +162,13 @@ export function budgetLabelToAmount(label) {
 export function buildPreferenceAnswers(quizSelections, quizQuestions) {
   return quizQuestions
     .map(([, options], stepIndex) => {
+      const schema = QUIZ_SCHEMA[stepIndex];
       const selectedIndices = quizSelections?.[stepIndex] ?? [];
       const selectedOptionKeys = selectedIndices
-        .map((optionIndex) => options[optionIndex])
+        .map((optionIndex) => schema?.options?.[optionIndex]?.key ?? options[optionIndex])
         .filter(Boolean);
       return {
-        question_key: QUIZ_QUESTION_KEYS[stepIndex] ?? `q${stepIndex + 1}`,
+        question_key: schema?.questionKey ?? `Q_${stepIndex + 1}`,
         selected_option_keys: selectedOptionKeys,
       };
     })
@@ -83,16 +183,30 @@ export function parsePreferenceSelections(profileData, quizQuestions) {
 
   const selections = {};
   for (const answer of answers) {
-    const questionIndex = QUIZ_QUESTION_KEYS.indexOf(answer?.question_key);
+    const rawKey = String(answer?.question_key ?? "").trim();
+    const upperKey = rawKey.toUpperCase();
+    const questionIndex = QUIZ_SCHEMA.findIndex(
+      (item) => item.questionKey === upperKey || item.legacyKey.toUpperCase() === upperKey,
+    );
     if (questionIndex < 0 || !quizQuestions[questionIndex]) {
       continue;
     }
-    const [, options] = quizQuestions[questionIndex];
+
+    const schemaOptions = QUIZ_SCHEMA[questionIndex].options;
+    const [, fallbackLabels] = quizQuestions[questionIndex];
     const indices = (answer.selected_option_keys ?? [])
-      .map((label) => options.indexOf(label))
+      .map((rawOption) => {
+        const normalized = String(rawOption ?? "").trim();
+        const byKey = schemaOptions.findIndex((opt) => opt.key === normalized.toUpperCase());
+        if (byKey >= 0) return byKey;
+        const bySchemaLabel = schemaOptions.findIndex((opt) => opt.label === normalized);
+        if (bySchemaLabel >= 0) return bySchemaLabel;
+        return fallbackLabels.indexOf(normalized);
+      })
       .filter((index) => index >= 0);
+
     if (indices.length > 0) {
-      selections[questionIndex] = indices;
+      selections[questionIndex] = [...new Set(indices)];
     }
   }
   return selections;
@@ -103,7 +217,10 @@ export function extractPreferenceTags(preferenceProfile) {
   if (!Array.isArray(rawTags)) {
     return [];
   }
-  return rawTags.filter((tag) => typeof tag === "string" && tag.trim().length > 0);
+  const labels = rawTags
+    .filter((tag) => typeof tag === "string" && tag.trim().length > 0)
+    .map((tag) => OPTION_LABEL_BY_KEY.get(tag.trim().toUpperCase()) ?? tag.trim());
+  return [...new Set(labels)];
 }
 
 export function derivePreferenceTitle(tags) {
