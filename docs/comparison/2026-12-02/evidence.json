@@ -1,0 +1,72 @@
+{
+  "comparisonDate": "2026-12-02 KST",
+  "githubRef": "main",
+  "githubSha": "966ee6e888407403fe371d40bfb16d9e1c3e1e4f",
+  "githubCommitTime": "2026-12-02T01:32:38+09:00",
+  "localBranch": "feat/main-rebuild",
+  "localBaseSha": "6e4f2d0debc72297c5e24ced188e6889ec8e9669",
+  "localChanges": "uncommitted",
+  "viewport": {
+    "width": 393,
+    "height": 852,
+    "deviceScaleFactor": 1
+  },
+  "fixture": "Tokyo 3 days, 3 people; same titles/times/coordinates/participants; GitHub native adapter used",
+  "harnessChanges": "Temporary snapshot only: comparison HTML/props entry + named DayDetailScreen export. Original UI and behavior logic unchanged.",
+  "apiLiveE2E": "not performed; Firebase credentials not configured",
+  "backendAiChanges": false,
+  "routeApiUsed": false,
+  "verified": {
+    "homeTimeSelection": {
+      "githubCurrent": "12:00 lunch",
+      "localCurrent": "14:00 kappabashi"
+    },
+    "separateFilterDetail": {
+      "github": "all event types",
+      "local": "two separate branches"
+    },
+    "alternateAttendees": {
+      "github": "jun",
+      "local": "me,minji,jun"
+    },
+    "overlapEdit": {
+      "github": "10:30-13:00 accepted over existing 10:00-11:30",
+      "local": "rejected: same participant conflict"
+    },
+    "quizPayload": {
+      "github": {
+        "question_key": "Q_DESTINATION",
+        "selected_option_keys": [
+          "MOUNTAIN"
+        ]
+      },
+      "local": {
+        "question_key": "q1",
+        "selected_option_keys": [
+          "산"
+        ]
+      }
+    },
+    "photoPersistence": {
+      "github": "updateMyProfile API handler (source inspection)",
+      "local": "device local profile overlay (source inspection)"
+    },
+    "visitPersistence": {
+      "local": "confirmed me timestamp in own demo storage",
+      "github": "no visit action/model in main source"
+    }
+  },
+  "limitations": [
+    "Same-data entry uses fixture props, not an authenticated server response",
+    "Screenshots prove viewport content, not every scroll position",
+    "Travel archive completion is local demo only; backend has no completion/stamp endpoint"
+  ],
+  "homeComparisonClock": "2026-12-02T14:30:00+09:00",
+  "otherScreens": "Same fixture dates and schedule; static day/detail/editor views",
+  "followUp": {
+    "date": "2026-12-02",
+    "quizSchema": "PR #6 applied",
+    "accountPhoto": "existing authenticated PATCH API connected",
+    "comparisonScreenshots": "historical, before follow-up"
+  }
+}

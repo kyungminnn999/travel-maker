@@ -1,0 +1,516 @@
+{
+  "quiz": [
+    {
+      "step": 1,
+      "title": "어떤 여행지가\n가장 끌리나요?",
+      "images": [
+        "/assets/photos/mountain.webp",
+        "/assets/photos/camping.webp",
+        "/assets/photos/beach.webp",
+        "/assets/photos/city.webp"
+      ],
+      "overflow": false
+    },
+    {
+      "step": 2,
+      "title": "여행 중 어떤 장소에\n가보고 싶나요?",
+      "images": [
+        "/assets/photos/landmark.webp",
+        "/assets/photos/heritage.webp",
+        "/assets/photos/nature.webp",
+        "/assets/photos/island.webp"
+      ],
+      "overflow": false
+    },
+    {
+      "step": 3,
+      "title": "여행에서 어떤 시간을\n보내고 싶나요?",
+      "images": [
+        "/assets/photos/exhibition.webp",
+        "/assets/photos/trekking.webp",
+        "/assets/photos/location.webp",
+        "/assets/photos/night-view.webp"
+      ],
+      "overflow": false
+    },
+    {
+      "step": 4,
+      "title": "여행 중 먹거리를\n어떻게 즐기고 싶나요?",
+      "images": [
+        "/assets/photos/local-food.webp",
+        "/assets/photos/fine-dining.webp",
+        "/assets/photos/cafe.webp",
+        "/assets/photos/market-food.webp"
+      ],
+      "overflow": false
+    },
+    {
+      "step": 5,
+      "title": "여행지에서 저녁을\n어떻게 보내고 싶나요?",
+      "images": [
+        "/assets/photos/local-pub.webp",
+        "/assets/photos/wine-bar.webp",
+        "/assets/photos/local-restaurant.webp",
+        "/assets/photos/night-market.webp"
+      ],
+      "overflow": false
+    },
+    {
+      "step": 6,
+      "title": "여행 중 어떤 숙소에\n머물고 싶나요?",
+      "images": [
+        "/assets/photos/campground.webp",
+        "/assets/photos/hotel.webp",
+        "/assets/photos/guesthouse.webp",
+        "/assets/photos/budget-stay.webp"
+      ],
+      "overflow": false
+    },
+    {
+      "step": 7,
+      "title": "새로운 경험을 한다면\n무엇을 해보고 싶나요?",
+      "images": [
+        "/assets/photos/local-festival.webp",
+        "/assets/photos/craft.webp",
+        "/assets/photos/extreme-sports.webp",
+        "/assets/photos/farm-experience.webp"
+      ],
+      "overflow": false
+    },
+    {
+      "step": 8,
+      "title": "여행 중 자유 시간이 생기면\n무엇을 하고 싶나요?",
+      "images": [
+        "/assets/photos/shopping.webp",
+        "/assets/photos/performance.webp",
+        "/assets/photos/water-play.webp",
+        "/assets/photos/alley-walk.webp"
+      ],
+      "overflow": false
+    },
+    {
+      "step": 9,
+      "title": "여행 중 몸과 마음을 어떻게\n쉬게 하고 싶나요?",
+      "images": [
+        "/assets/photos/meditation.webp",
+        "/assets/photos/hot-spring.webp",
+        "/assets/photos/animal.webp",
+        "/assets/photos/amusement.webp"
+      ],
+      "overflow": false
+    }
+  ],
+  "preferenceUntouched": true,
+  "scheduleResponsive": [
+    {
+      "width": 320,
+      "height": 640,
+      "overflow": false,
+      "photos": [
+        {
+          "path": "/assets/photos/nature.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/local-food.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/shopping.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/nature.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/cafe.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/shopping.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/market-food.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/cafe.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/shopping.webp",
+          "loaded": true
+        }
+      ]
+    },
+    {
+      "width": 393,
+      "height": 852,
+      "overflow": false,
+      "photos": [
+        {
+          "path": "/assets/photos/nature.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/local-food.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/shopping.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/nature.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/cafe.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/shopping.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/market-food.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/cafe.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/shopping.webp",
+          "loaded": true
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "height": 740,
+      "overflow": false,
+      "photos": [
+        {
+          "path": "/assets/photos/nature.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/local-food.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/shopping.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/nature.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/cafe.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/shopping.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/market-food.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/cafe.webp",
+          "loaded": true
+        },
+        {
+          "path": "/assets/photos/shopping.webp",
+          "loaded": true
+        }
+      ]
+    }
+  ],
+  "detail": {
+    "image": "/assets/photos/nature.webp",
+    "referenceCaption": "참고 사진",
+    "overflow": false
+  },
+  "narrow": {
+    "overflow": false,
+    "imageWidth": 280,
+    "captionVisible": true
+  },
+  "originalDemoRestored": true,
+  "finalAccount": {
+    "sameAccount": true,
+    "photoRestored": true,
+    "nicknamePreserved": true,
+    "testTripAbsent": true,
+    "preferenceStillUnregistered": true
+  },
+  "quizDecoded": [
+    {
+      "title": "어떤 여행지가\n가장 끌리나요?",
+      "images": [
+        {
+          "src": "/assets/photos/mountain.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/camping.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/beach.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/city.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        }
+      ]
+    },
+    {
+      "title": "여행 중 어떤 장소에\n가보고 싶나요?",
+      "images": [
+        {
+          "src": "/assets/photos/landmark.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/heritage.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/nature.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/island.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        }
+      ]
+    },
+    {
+      "title": "여행에서 어떤 시간을\n보내고 싶나요?",
+      "images": [
+        {
+          "src": "/assets/photos/exhibition.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/trekking.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/location.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/night-view.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        }
+      ]
+    },
+    {
+      "title": "여행 중 먹거리를\n어떻게 즐기고 싶나요?",
+      "images": [
+        {
+          "src": "/assets/photos/local-food.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/fine-dining.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/cafe.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/market-food.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        }
+      ]
+    },
+    {
+      "title": "여행지에서 저녁을\n어떻게 보내고 싶나요?",
+      "images": [
+        {
+          "src": "/assets/photos/local-pub.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/wine-bar.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/local-restaurant.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/night-market.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        }
+      ]
+    },
+    {
+      "title": "여행 중 어떤 숙소에\n머물고 싶나요?",
+      "images": [
+        {
+          "src": "/assets/photos/campground.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/hotel.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/guesthouse.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/budget-stay.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        }
+      ]
+    },
+    {
+      "title": "새로운 경험을 한다면\n무엇을 해보고 싶나요?",
+      "images": [
+        {
+          "src": "/assets/photos/local-festival.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/craft.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/extreme-sports.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/farm-experience.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        }
+      ]
+    },
+    {
+      "title": "여행 중 자유 시간이 생기면\n무엇을 하고 싶나요?",
+      "images": [
+        {
+          "src": "/assets/photos/shopping.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/performance.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/water-play.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/alley-walk.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        }
+      ]
+    },
+    {
+      "title": "여행 중 몸과 마음을 어떻게\n쉬게 하고 싶나요?",
+      "images": [
+        {
+          "src": "/assets/photos/meditation.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/hot-spring.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/animal.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        },
+        {
+          "src": "/assets/photos/amusement.webp",
+          "width": 172.5,
+          "height": 186,
+          "decoded": true
+        }
+      ]
+    }
+  ]
+}

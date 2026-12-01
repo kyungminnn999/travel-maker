@@ -1,0 +1,446 @@
+{
+  "trip": {
+    "trip_id": "demo-tokyo-trip",
+    "title": "도쿄 여행",
+    "destination": "일본",
+    "start_date": "2026-12-02",
+    "end_date": "2026-12-04",
+    "member_count": 3,
+    "status": "ACTIVE"
+  },
+  "members": [
+    {
+      "user_id": "me",
+      "nickname": "나"
+    },
+    {
+      "user_id": "minji",
+      "nickname": "민지"
+    },
+    {
+      "user_id": "jun",
+      "nickname": "준"
+    }
+  ],
+  "companions": [
+    {
+      "id": "me",
+      "name": "나",
+      "photo": "",
+      "interests": ""
+    },
+    {
+      "id": "minji",
+      "name": "민지",
+      "photo": "",
+      "interests": "로컬 맛집 · 산책"
+    },
+    {
+      "id": "jun",
+      "name": "준",
+      "photo": "",
+      "interests": "문화 체험 · 쇼핑"
+    }
+  ],
+  "profile": {
+    "id": "me",
+    "name": "여행자",
+    "photo": "",
+    "defaultPhoto": "",
+    "preferenceTitle": "골목 속 맛집을 찾는 여행자",
+    "tags": [
+      "로컬 맛집",
+      "골목 산책",
+      "여유로운 일정"
+    ],
+    "quizSelections": {}
+  },
+  "detail": {
+    "itinerary_id": null,
+    "version": 1,
+    "title": "도쿄 여행",
+    "status": "ACTIVE",
+    "days": [
+      {
+        "day_id": "demo-day-1",
+        "date": "2026-12-02",
+        "day_number": 1,
+        "title": "우에노에서 만나는 취향",
+        "items": [
+          {
+            "item_id": "ueno",
+            "display_order": 0,
+            "mode": "COMMON",
+            "title": "우에노 공원 산책",
+            "start_time": "10:00",
+            "end_time": "11:30",
+            "participant_ids": [
+              "me",
+              "minji",
+              "jun"
+            ],
+            "picked_by": [],
+            "description": "아사쿠사·우에노에서 계절 경관을 즐겨 보세요.",
+            "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+            "place": {
+              "id": "ueno-park",
+              "name": "우에노 공원 산책",
+              "latitude": 35.7148,
+              "longitude": 139.7734,
+              "image_url": "/assets/quiz-nature.png"
+            }
+          },
+          {
+            "item_id": "lunch",
+            "display_order": 1,
+            "mode": "COMMON",
+            "title": "아메요코에서 점심",
+            "start_time": "12:00",
+            "end_time": "13:00",
+            "participant_ids": [
+              "me",
+              "minji",
+              "jun"
+            ],
+            "picked_by": [],
+            "description": "아사쿠사·우에노에서 시장 먹거리 · 쇼핑 유형을 즐겨 보세요.",
+            "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+            "place": {
+              "id": "ameyoko",
+              "name": "아메요코에서 점심",
+              "latitude": 35.71,
+              "longitude": 139.7745,
+              "image_url": "/assets/quiz-local-food.png"
+            }
+          },
+          {
+            "item_id": "afternoon",
+            "display_order": 2,
+            "mode": "SEPARATE",
+            "title": "각자의 취향을 즐기는 시간",
+            "start_time": "14:00",
+            "end_time": "15:30",
+            "participant_ids": [
+              "me",
+              "minji"
+            ],
+            "picked_by": [],
+            "description": "아사쿠사·우에노에서 쇼핑 유형 · 만들기을 즐겨 보세요.",
+            "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+            "place": null,
+            "separate": [
+              {
+                "item_id": "afternoon:0",
+                "display_order": 2,
+                "mode": "SEPARATE",
+                "title": "갓파바시 도구 거리",
+                "start_time": "14:00",
+                "end_time": "15:30",
+                "participant_ids": [
+                  "me",
+                  "minji"
+                ],
+                "picked_by": [],
+                "description": "아사쿠사·우에노에서 쇼핑 유형 · 만들기을 즐겨 보세요.",
+                "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+                "place": {
+                  "id": "kappabashi",
+                  "name": "갓파바시 도구 거리",
+                  "latitude": 35.7127,
+                  "longitude": 139.788,
+                  "image_url": "/assets/quiz-shopping.png"
+                }
+              },
+              {
+                "item_id": "afternoon:1",
+                "display_order": 2,
+                "mode": "SEPARATE",
+                "title": "스미다 공원",
+                "start_time": "14:00",
+                "end_time": "15:30",
+                "participant_ids": [
+                  "jun"
+                ],
+                "picked_by": [],
+                "description": "아사쿠사·우에노에서 계절 경관 · 지역 축제을 즐겨 보세요.",
+                "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+                "place": {
+                  "id": "sumida-park",
+                  "name": "스미다 공원",
+                  "latitude": 35.7126,
+                  "longitude": 139.8023,
+                  "image_url": "/assets/quiz-nature.png"
+                }
+              }
+            ]
+          },
+          {
+            "item_id": "reunion",
+            "display_order": 3,
+            "mode": "COMMON",
+            "title": "센소지에서 다시 만나요",
+            "start_time": "16:00",
+            "end_time": "17:00",
+            "participant_ids": [
+              "me",
+              "minji",
+              "jun"
+            ],
+            "picked_by": [],
+            "description": "아사쿠사·우에노에서 유적지 · 대표 명소을 즐겨 보세요.",
+            "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+            "place": {
+              "id": "sensoji",
+              "name": "센소지에서 다시 만나요",
+              "latitude": 35.7148,
+              "longitude": 139.7967,
+              "image_url": "/assets/quiz-heritage.png"
+            }
+          },
+          {
+            "item_id": "night",
+            "display_order": 4,
+            "mode": "ALTERNATE",
+            "title": "스카이트리 야경",
+            "start_time": "18:00",
+            "end_time": "19:00",
+            "participant_ids": [
+              "me",
+              "minji",
+              "jun"
+            ],
+            "picked_by": [
+              "jun"
+            ],
+            "description": "아사쿠사·우에노에서 대표 명소을 즐겨 보세요.",
+            "recommendation_reason": "이번에는 준님의 취향을 따라 모두 함께 둘러봐요.",
+            "place": {
+              "id": "skytree",
+              "name": "스카이트리 야경",
+              "latitude": 35.7101,
+              "longitude": 139.8107,
+              "image_url": "/assets/quiz-landmark.png"
+            }
+          }
+        ]
+      },
+      {
+        "day_id": "demo-day-2",
+        "date": "2026-12-03",
+        "day_number": 2,
+        "title": "도심 속 여유와 새로운 발견",
+        "items": [
+          {
+            "item_id": "garden",
+            "display_order": 0,
+            "mode": "COMMON",
+            "title": "신주쿠 교엔",
+            "start_time": "10:00",
+            "end_time": "11:30",
+            "participant_ids": [
+              "me",
+              "minji",
+              "jun"
+            ],
+            "picked_by": [],
+            "description": "신주쿠에서 계절 경관을 즐겨 보세요.",
+            "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+            "place": {
+              "id": "shinjuku-gyoen",
+              "name": "신주쿠 교엔",
+              "latitude": 35.6852,
+              "longitude": 139.71,
+              "image_url": "/assets/quiz-nature.png"
+            }
+          },
+          {
+            "item_id": "cafe",
+            "display_order": 1,
+            "mode": "ALTERNATE",
+            "title": "구라마에 카페 투어",
+            "start_time": "12:00",
+            "end_time": "13:00",
+            "participant_ids": [
+              "me",
+              "minji",
+              "jun"
+            ],
+            "picked_by": [
+              "me"
+            ],
+            "description": "아사쿠사·우에노에서 카페 투어 · 만들기을 즐겨 보세요.",
+            "recommendation_reason": "이번에는 준님의 취향을 따라 모두 함께 둘러봐요.",
+            "place": {
+              "id": "kuramae",
+              "name": "구라마에 카페 투어",
+              "latitude": 35.7035,
+              "longitude": 139.7905,
+              "image_url": "/assets/quiz-cafe.png"
+            }
+          },
+          {
+            "item_id": "ginza",
+            "display_order": 2,
+            "mode": "COMMON",
+            "title": "긴자 골목 둘러보기",
+            "start_time": "15:00",
+            "end_time": "17:00",
+            "participant_ids": [
+              "me",
+              "minji",
+              "jun"
+            ],
+            "picked_by": [],
+            "description": "도쿄역·긴자에서 쇼핑 유형 · 파인다이닝을 즐겨 보세요.",
+            "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+            "place": {
+              "id": "ginza",
+              "name": "긴자 골목 둘러보기",
+              "latitude": 35.6717,
+              "longitude": 139.765,
+              "image_url": "/assets/quiz-shopping.png"
+            }
+          },
+          {
+            "item_id": "tower",
+            "display_order": 3,
+            "mode": "COMMON",
+            "title": "도쿄 타워에서 하루 마무리",
+            "start_time": "18:00",
+            "end_time": "19:30",
+            "participant_ids": [
+              "me",
+              "minji",
+              "jun"
+            ],
+            "picked_by": [],
+            "description": "롯폰기·미나토에서 대표 명소을 즐겨 보세요.",
+            "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+            "place": {
+              "id": "tokyo-tower",
+              "name": "도쿄 타워에서 하루 마무리",
+              "latitude": 35.6586,
+              "longitude": 139.7454,
+              "image_url": "/assets/quiz-night-view.png"
+            }
+          }
+        ]
+      },
+      {
+        "day_id": "demo-day-3",
+        "date": "2026-12-04",
+        "day_number": 3,
+        "title": "우리만의 마지막 도쿄",
+        "items": [
+          {
+            "item_id": "market",
+            "display_order": 0,
+            "mode": "COMMON",
+            "title": "나카미세 거리",
+            "start_time": "10:00",
+            "end_time": "11:30",
+            "participant_ids": [
+              "me",
+              "minji",
+              "jun"
+            ],
+            "picked_by": [],
+            "description": "아사쿠사·우에노에서 시장 먹거리 · 쇼핑 유형을 즐겨 보세요.",
+            "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+            "place": {
+              "id": "nakamise",
+              "name": "나카미세 거리",
+              "latitude": 35.7115,
+              "longitude": 139.7964,
+              "image_url": "/assets/quiz-market-food.png"
+            }
+          },
+          {
+            "item_id": "last-split",
+            "display_order": 1,
+            "mode": "SEPARATE",
+            "title": "각자의 취향을 즐기는 시간",
+            "start_time": "13:00",
+            "end_time": "14:30",
+            "participant_ids": [
+              "me",
+              "minji"
+            ],
+            "picked_by": [],
+            "description": "아사쿠사·우에노에서 카페 투어 · 만들기을 즐겨 보세요.",
+            "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+            "place": null,
+            "separate": [
+              {
+                "item_id": "last-split:0",
+                "display_order": 1,
+                "mode": "SEPARATE",
+                "title": "구라마에",
+                "start_time": "13:00",
+                "end_time": "14:30",
+                "participant_ids": [
+                  "me",
+                  "minji"
+                ],
+                "picked_by": [],
+                "description": "아사쿠사·우에노에서 카페 투어 · 만들기을 즐겨 보세요.",
+                "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+                "place": {
+                  "id": "kuramae",
+                  "name": "구라마에",
+                  "latitude": 35.7035,
+                  "longitude": 139.7905,
+                  "image_url": "/assets/quiz-cafe.png"
+                }
+              },
+              {
+                "item_id": "last-split:1",
+                "display_order": 1,
+                "mode": "SEPARATE",
+                "title": "긴자",
+                "start_time": "13:00",
+                "end_time": "14:30",
+                "participant_ids": [
+                  "jun"
+                ],
+                "picked_by": [],
+                "description": "도쿄역·긴자에서 쇼핑 유형 · 파인다이닝을 즐겨 보세요.",
+                "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+                "place": {
+                  "id": "ginza",
+                  "name": "긴자",
+                  "latitude": 35.6717,
+                  "longitude": 139.765,
+                  "image_url": "/assets/quiz-shopping.png"
+                }
+              }
+            ]
+          },
+          {
+            "item_id": "last-meet",
+            "display_order": 2,
+            "mode": "COMMON",
+            "title": "시부야에서 함께 마무리",
+            "start_time": "16:00",
+            "end_time": "17:00",
+            "participant_ids": [
+              "me",
+              "minji",
+              "jun"
+            ],
+            "picked_by": [],
+            "description": "시부야·하라주쿠에서 대표 명소 · 촬영지 탐방을 즐겨 보세요.",
+            "recommendation_reason": "동행자들의 취향과 하루의 흐름을 고려한 일정이에요.",
+            "place": {
+              "id": "shibuya-crossing",
+              "name": "시부야에서 함께 마무리",
+              "latitude": 35.6595,
+              "longitude": 139.7005,
+              "image_url": "/assets/quiz-city.png"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

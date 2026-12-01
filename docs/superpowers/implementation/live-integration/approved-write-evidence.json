@@ -1,0 +1,22 @@
+{
+  "phase": "complete",
+  "tripId": "baceee06-6c56-47ff-9561-65c9997bdf9a",
+  "jobId": "d13734f6-44e0-41f3-88c3-e29da024ef31",
+  "generationCalls": 1,
+  "evidence": {
+    "photoStored": true,
+    "photoEncodedLength": 12123,
+    "photoRestored": true,
+    "tripCreated": true,
+    "tripUpdated": true,
+    "onlyOwner": true,
+    "generationStatus": "FAILED",
+    "generationErrorCode": "GENERATION_FAILED",
+    "generationError": "일정을 만들지 못했습니다: 10 validation errors for ItineraryResponse\ndays.0.schedule.0\n  Value error, alternate 일정에는 picked_by 가 필요합니다. [type=value_error, input_value={'time': '09:30', 'end_ti...': [], 'separate': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\ndays.0.schedule.1\n  Value error, alternate 일정에는 picked_by 가 필요합니다. [type=value_error, input_value={'time': '11:00', 'end_ti...': [], 'separate': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\ndays.0.schedule.2\n  Value error, alternate 일정에는 picked_by 가 필요합니다. [type=value_error, input_value={'time': '12:30', 'end_ti...': [], 'separate': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\ndays.0.schedule.3\n  Value error, alternate 일정에는 picked_by 가 필요합니다. [type=value_error, input_value={'time': '14:30', 'end_ti...': [], 'separate': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\ndays.0.schedule.4\n  Value error, alternate 일정에는 picked_by 가 필요합니다. [type=value_error, input_value={'time': '16:00', 'end_ti...': [], 'separate': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\ndays.1.schedule.0\n  Value error, alternate 일정에는 picked_by 가 필요합니다. [type=value_error, input_value={'time': '10:00', 'end_ti...': [], 'separate': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\ndays.1.schedule.1\n  Value error, alternate 일정에는 picked_by 가 필요합니다. [type=value_error, input_value={'time': '11:00', 'end_ti...': [], 'separate': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\ndays.1.schedule.2\n  Value error, alternate 일정에는 picked_by 가 필요합니다. [type=value_error, input_value={'time': '13:00', 'end_ti...': [], 'separate': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\ndays.1.schedule.3\n  Value error, alternate 일정에는 picked_by 가 필요합니다. [type=value_error, input_value={'time': '15:30', 'end_ti...': [], 'separate': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\ndays.1.schedule.4\n  Value error, alternate 일정에는 picked_by 가 필요합니다. [type=value_error, input_value={'time': '16:30', 'end_ti...': [], 'separate': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "generationJobCount": 1,
+    "itineraryCount": 0,
+    "testTripDeleted": true,
+    "deletedTripUnavailable": true,
+    "finalPhotoRestored": true
+  }
+}

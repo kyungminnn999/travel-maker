@@ -1,0 +1,98 @@
+[
+  {
+    "width": 320,
+    "height": 640,
+    "tab": "홈",
+    "noHorizontalOverflow": true,
+    "navVisible": true,
+    "phoneHeight": 640
+  },
+  {
+    "width": 320,
+    "height": 640,
+    "tab": "일정",
+    "noHorizontalOverflow": true,
+    "navVisible": true,
+    "phoneHeight": 640
+  },
+  {
+    "width": 320,
+    "height": 640,
+    "tab": "마이페이지",
+    "noHorizontalOverflow": true,
+    "navVisible": true,
+    "phoneHeight": 640
+  },
+  {
+    "width": 393,
+    "height": 852,
+    "tab": "홈",
+    "noHorizontalOverflow": true,
+    "navVisible": true,
+    "phoneHeight": 852
+  },
+  {
+    "width": 393,
+    "height": 852,
+    "tab": "일정",
+    "noHorizontalOverflow": true,
+    "navVisible": true,
+    "phoneHeight": 852
+  },
+  {
+    "width": 393,
+    "height": 852,
+    "tab": "마이페이지",
+    "noHorizontalOverflow": true,
+    "navVisible": true,
+    "phoneHeight": 852
+  },
+  {
+    "width": 430,
+    "height": 740,
+    "tab": "홈",
+    "noHorizontalOverflow": true,
+    "navVisible": true,
+    "phoneHeight": 740
+  },
+  {
+    "width": 430,
+    "height": 740,
+    "tab": "일정",
+    "noHorizontalOverflow": true,
+    "navVisible": true,
+    "phoneHeight": 740
+  },
+  {
+    "width": 430,
+    "height": 740,
+    "tab": "마이페이지",
+    "noHorizontalOverflow": true,
+    "navVisible": true,
+    "phoneHeight": 740
+  },
+  {
+    "width": 393,
+    "height": 600,
+    "tab": "홈",
+    "noHorizontalOverflow": true,
+    "navVisible": true,
+    "phoneHeight": 600
+  },
+  {
+    "width": 393,
+    "height": 600,
+    "tab": "일정",
+    "noHorizontalOverflow": true,
+    "navVisible": true,
+    "phoneHeight": 600
+  },
+  {
+    "width": 393,
+    "height": 600,
+    "tab": "마이페이지",
+    "noHorizontalOverflow": true,
+    "navVisible": true,
+    "phoneHeight": 600
+  }
+]

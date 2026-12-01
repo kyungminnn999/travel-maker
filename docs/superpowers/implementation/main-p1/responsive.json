@@ -1,0 +1,65 @@
+[
+  {
+    "width": 320,
+    "height": 640,
+    "tab": "홈",
+    "overflow": false,
+    "nav": true
+  },
+  {
+    "width": 320,
+    "height": 640,
+    "tab": "일정",
+    "overflow": false,
+    "nav": true
+  },
+  {
+    "width": 320,
+    "height": 640,
+    "tab": "마이페이지",
+    "overflow": false,
+    "nav": true
+  },
+  {
+    "width": 393,
+    "height": 600,
+    "tab": "홈",
+    "overflow": false,
+    "nav": true
+  },
+  {
+    "width": 393,
+    "height": 600,
+    "tab": "일정",
+    "overflow": false,
+    "nav": true
+  },
+  {
+    "width": 393,
+    "height": 600,
+    "tab": "마이페이지",
+    "overflow": false,
+    "nav": true
+  },
+  {
+    "width": 430,
+    "height": 740,
+    "tab": "홈",
+    "overflow": false,
+    "nav": true
+  },
+  {
+    "width": 430,
+    "height": 740,
+    "tab": "일정",
+    "overflow": false,
+    "nav": true
+  },
+  {
+    "width": 430,
+    "height": 740,
+    "tab": "마이페이지",
+    "overflow": false,
+    "nav": true
+  }
+]

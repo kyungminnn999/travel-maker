@@ -1,0 +1,29 @@
+{
+  "tests": 53,
+  "liveFirebase": false,
+  "liveBackend": false,
+  "backendReleaseReadOnly": "add7cc68230383f787f2c43c83e676b237363c8d",
+  "checks": [
+    "latest ACTIVE + member refresh",
+    "personal visits retained on same-version refresh",
+    "rapid double click deduplicated",
+    "HTTP503 keeps existing snapshot and retry",
+    "per-trip New York timezone retained after refresh/auth reload",
+    "block parent sparse PATCH and sibling time update",
+    "external name/budget changes preserved",
+    "same-field concurrent edits rejected",
+    "stale version edits refused",
+    "committed write recovery reads latest ACTIVE without repeat PATCH",
+    "V1 to V2 to V1 visits restored by exact IDs; tombstones unit tested",
+    "late response after logout ignored",
+    "late response during editor ignored; target pinned; no accidental POST",
+    "first demo refresh seeds clean snapshot",
+    "corrupt source protected across tab navigation",
+    "old/null split metadata falls back safely",
+    "Los Angeles space search works",
+    "timezone quota failure keeps original selection; retry applies",
+    "9 responsive tab/viewport checks passed; block and timezone sheet checked at320px",
+    "original local demo restored"
+  ],
+  "scope": "Frontend only; no product backend/AI edits; no commit/push"
+}

@@ -1,0 +1,76 @@
+{
+  "quizSelectionsRestored": [
+    "산",
+    "랜드마크",
+    "전시관람",
+    "로컬 음식",
+    "로컬 술집",
+    "캠핑장",
+    "지역 축제",
+    "쇼핑",
+    "명상·리트릿"
+  ],
+  "quizVersion": "v1.0",
+  "quizQuestionKeys": [
+    "Q_DESTINATION",
+    "Q_PLACE",
+    "Q_TIME",
+    "Q_FOOD",
+    "Q_EVENING",
+    "Q_ACCOMMODATION",
+    "Q_EXPERIENCE",
+    "Q_FREE_TIME",
+    "Q_RELAXATION"
+  ],
+  "photoRequests": [
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me",
+      "nickname": "여행자",
+      "photoType": "data:image/jpeg",
+      "authenticated": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me",
+      "nickname": "여행자",
+      "photoType": "data:image/jpeg",
+      "authenticated": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me",
+      "nickname": "여행자",
+      "photoType": "data:image/jpeg",
+      "authenticated": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me",
+      "nickname": "여행자",
+      "photoType": "data:image/jpeg",
+      "authenticated": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me",
+      "nickname": "여행자",
+      "photoType": "reset",
+      "authenticated": true
+    }
+  ],
+  "checks": [
+    "Upload via actual App + apiClient + travelApi",
+    "HTTP 503 preserves avatar and retry sheet",
+    "Retry and pending controls/Escape",
+    "Account upload succeeds despite localStorage quota error",
+    "Server reset persists after authentication restore",
+    "Legacy local image cannot override server image",
+    "All nine English answers restored and submitted from UI",
+    "Home avatar immediate upload/reset sync",
+    "Null server photo after authentication restoration",
+    "Demo upload stays local and test data restored"
+  ],
+  "liveFirebase": false,
+  "liveBackend": false
+}

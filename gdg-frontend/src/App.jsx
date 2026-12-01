@@ -1,6 +1,49 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
-import { generateAiItinerary } from "./services/aiItinerary";
+import { quizPhoto } from "./data/travelPhotos.js";
+import { preferenceProgress, generationReadiness } from "./services/generationReadiness.js";
+import MainApp from "./features/main/MainApp.jsx";
+import {
+  pollGenerationJobUntilComplete,
+  startAndPollItineraryGeneration,
+} from "./services/aiItinerary";
+import {
+  isFirebaseConfigured,
+  signInWithGoogle,
+  signOutFirebase,
+  subscribeAuthState,
+} from "./services/firebase";
+import {
+  adaptItineraryDetail,
+  budgetLabelToAmount,
+  buildPreferenceAnswers,
+  derivePreferenceTitle,
+  extractPreferenceTags,
+  formatLocalDate,
+  parseLocalDate,
+} from "./services/itineraryAdapter";
+import {
+  acceptInvitation,
+  activateItinerary,
+  addItineraryItem,
+  createInvitation,
+  createTrip,
+  deleteItineraryItem,
+  getGenerationJobs,
+  getItineraries,
+  getItineraryDetail,
+  getMyInvitations,
+  getMyPreferenceProfile,
+  getMyTrips,
+  getSentInvitations,
+  getTripDetail,
+  loginWithGoogle,
+  rejectInvitation,
+  saveMyPreferenceProfile,
+  searchPlaces,
+  updateItineraryItem,
+  updateMyProfile,
+} from "./services/travelApi";
 
 const asset = (name) => `${import.meta.env.BASE_URL}assets/${name}.png`;
 const japanLight = asset("japan-light");
@@ -25,7 +68,6 @@ const waitingHourglass = asset("waiting-hourglass");
 const scheduleCompleteCircle = asset("schedule-complete-circle");
 const scheduleCompleteCheck = asset("schedule-complete-check");
 
-const quizPhoto = (name) => asset(`quiz-${name}`);
 const mountainPhoto = quizPhoto("mountain");
 const campingPhoto = quizPhoto("camping");
 const beachPhoto = quizPhoto("beach");
@@ -84,15 +126,25 @@ const sixthQuizImages = [campgroundPhoto, hotelPhoto, guesthousePhoto, budgetSta
 const seventhQuizImages = [localFestivalPhoto, craftPhoto, extremeSportsPhoto, farmExperiencePhoto];
 const eighthQuizImages = [shoppingPhoto, performancePhoto, waterPlayPhoto, alleyWalkPhoto];
 const ninthQuizImages = [meditationPhoto, hotSpringPhoto, animalPhoto, amusementPhoto];
-const quizImageSets = [firstQuizImages, secondQuizImages, thirdQuizImages, fourthQuizImages, fifthQuizImages, sixthQuizImages, seventhQuizImages, eighthQuizImages, ninthQuizImages];
+const quizImageSets = [
+  firstQuizImages,
+  secondQuizImages,
+  thirdQuizImages,
+  fourthQuizImages,
+  fifthQuizImages,
+  sixthQuizImages,
+  seventhQuizImages,
+  eighthQuizImages,
+  ninthQuizImages,
+];
 const TOTAL_QUIZ_STEPS = 9;
 
 const getDisplayName = (user) => {
-  const profileName = user?.name?.trim();
+  const profileName = (user?.nickname ?? user?.name)?.trim();
   if (profileName) return profileName;
 
   const emailName = user?.email?.split("@")[0]?.trim();
-  return emailName || "ㅇㅇ";
+  return emailName || "여행자";
 };
 
 const quizQuestions = [
@@ -134,7 +186,7 @@ function LogoTransitionScreen() {
   );
 }
 
-function LoginScreen({ onContinue }) {
+function LoginScreen({ onContinue, isLoading, errorMessage }) {
   return (
     <main className="phone-screen login-screen">
       <section className="brand-block">
@@ -143,9 +195,14 @@ function LoginScreen({ onContinue }) {
         <p>서로 다른 취향을 맞춰, 함께 좋아할 여행으로.</p>
       </section>
       <img className="japan-landscape" src={japanLight} alt="" />
-      <button className="google-login" type="button" onClick={onContinue}>
+      {errorMessage && (
+        <p className="login-error-banner" role="alert">
+          {errorMessage}
+        </p>
+      )}
+      <button className="google-login" type="button" onClick={onContinue} disabled={isLoading}>
         <img className="google-mark" src={googleLogo} alt="" />
-        <span>Google 계정으로 로그인하기</span>
+        <span>{isLoading ? "로그인 중..." : "Google 계정으로 로그인하기"}</span>
       </button>
     </main>
   );
@@ -200,7 +257,7 @@ function DetailIntroScreen({ onNext }) {
   );
 }
 
-function QuizScreen({ step, selected, onSelect, onLogin, onPrevious, onNext }) {
+function QuizScreen({ step, selected, onSelect, onBackAction, backLabel, onNext, isSaving, errorMessage }) {
   const [question, options] = quizQuestions[step];
   const selectedOptions = selected ?? [];
   return (
@@ -228,9 +285,14 @@ function QuizScreen({ step, selected, onSelect, onLogin, onPrevious, onNext }) {
           </button>
         ))}
       </div>
+      {errorMessage && <p className="api-error-banner" role="alert">{errorMessage}</p>}
       <div className="quiz-actions">
-        <button type="button" className="secondary-action" onClick={step === 0 ? onLogin : onPrevious}>{step === 0 ? "로그인 화면으로" : "이전으로"}</button>
-        <button type="button" className="primary-action" onClick={onNext} disabled={selectedOptions.length === 0}>{step === quizQuestions.length - 1 ? "다음 단계" : "다음 질문"}</button>
+        <button type="button" className="secondary-action" onClick={onBackAction} disabled={isSaving}>
+          {backLabel}
+        </button>
+        <button type="button" className="primary-action" onClick={onNext} disabled={selectedOptions.length === 0 || isSaving}>
+          {isSaving ? "저장 중..." : step === quizQuestions.length - 1 ? "다음 단계" : "다음 질문"}
+        </button>
       </div>
     </main>
   );
@@ -289,7 +351,7 @@ function CalendarScreen({ onNext }) {
           <strong>{year}년 {month + 1}월</strong>
           <button type="button" onClick={() => moveMonth(1)} aria-label="다음 달">›</button>
         </header>
-        <div className="week">{["일","월","화","수","목","금","토"].map(day => <b key={day}>{day}</b>)}</div>
+        <div className="week">{["일", "월", "화", "수", "목", "금", "토"].map((day) => <b key={day}>{day}</b>)}</div>
         <div className="days">
           {days.map((day, index) => day
             ? <button type="button" className={getDayClass(day)} disabled={new Date(year, month, day) < today} onClick={() => selectDate(day)} key={`${year}-${month}-${day}`}>{day}</button>
@@ -325,25 +387,34 @@ function CalendarConfirmScreen({ dates, onEdit, onNext }) {
   );
 }
 
-function ChoiceScreen({ type, onNext }) {
+function ChoiceScreen({ type, initialValue, onNext }) {
   const companion = type === "companion";
   const options = companion ? ["혼자", "연인", "가족", "친구", "동료"] : ["대중교통", "도보", "기차", "비행기", "렌트카"];
-  const [choice, setChoice] = useState(0);
+  const initialIndex = Math.max(0, options.indexOf(initialValue));
+  const [choice, setChoice] = useState(initialIndex);
+
   return (
     <main className={`phone-screen choice-screen ${companion ? "companion-screen" : "transport-screen"}`}>
       {companion
         ? <img className="companion-icon" src={companionIcon} alt="함께 여행하는 사람들" />
         : <img className="transport-icon" src={transportIcon} alt="비행기, 버스와 기차" />}
       <h1>{companion ? "누구와 함께 떠나시나요?" : "어떤 교통수단을\n이용하시나요?"}</h1>
-      <div className="choice-pills">{options.map((item, index) => <button type="button" className={choice === index ? "active" : ""} onClick={() => setChoice(index)} key={item}>{item}</button>)}</div>
-      <button className="wide-action" type="button" onClick={onNext}>다음 질문</button>
+      <div className="choice-pills">
+        {options.map((item, index) => (
+          <button type="button" className={choice === index ? "active" : ""} onClick={() => setChoice(index)} key={item}>
+            {item}
+          </button>
+        ))}
+      </div>
+      <button className="wide-action" type="button" onClick={() => onNext(options[choice])}>다음 질문</button>
     </main>
   );
 }
 
-function BudgetScreen({ onNext }) {
+function BudgetScreen({ initialValue, onNext }) {
   const options = ["50만원 이하", "50만원-100만원", "100만원-200만원", "200만원-300만원", "300만원 이상"];
-  const [choice, setChoice] = useState(0);
+  const initialIndex = Math.max(0, options.indexOf(initialValue));
+  const [choice, setChoice] = useState(initialIndex);
 
   return (
     <main className="phone-screen choice-screen budget-screen">
@@ -362,14 +433,15 @@ function BudgetScreen({ onNext }) {
           </button>
         ))}
       </div>
-      <button className="wide-action" type="button" onClick={onNext}>다음 질문</button>
+      <button className="wide-action" type="button" onClick={() => onNext(options[choice])}>다음 질문</button>
     </main>
   );
 }
 
-function TempoScreen({ onNext }) {
+function TempoScreen({ initialValue, onNext }) {
   const options = ["여유", "조금 여유", "적당히", "조금 바쁨", "바쁨"];
-  const [tempo, setTempo] = useState(2);
+  const foundIndex = options.indexOf(initialValue);
+  const [tempo, setTempo] = useState(foundIndex >= 0 ? foundIndex : 2);
 
   return (
     <main className="phone-screen tempo-screen">
@@ -392,27 +464,30 @@ function TempoScreen({ onNext }) {
           ))}
         </div>
       </div>
-      <button className="wide-action" type="button" onClick={onNext}>내 여행 취향 확인하기</button>
+      <button className="wide-action" type="button" onClick={() => onNext(options[tempo])}>내 여행 취향 확인하기</button>
     </main>
   );
 }
 
-function CompleteScreen({ displayName, onRetry, onCreate }) {
+function CompleteScreen({ displayName, onRetry, onCreate, isCreating, errorMessage }) {
   return (
     <main className="phone-screen complete-screen">
       <div className="analysis-complete-badge" aria-hidden="true">
         <span className="analysis-complete-badge-content"><svg width="25" height="25" viewBox="0 0 25 25" aria-hidden="true"><circle cx="12.5" cy="12.5" r="12.5" fill="currentColor" /><path d="m6 13 4 4 8-8" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>취향 분석 완료</span>
       </div>
       <h1 className="complete-message">{displayName}님의 취향 조사가<br />완료 되었어요!</h1>
+      {errorMessage && <p className="api-error-banner complete-error" role="alert">{errorMessage}</p>}
       <div className="complete-actions">
-        <button type="button" className="complete-retry" onClick={onRetry}>취향 분석 다시하기</button>
-        <button type="button" className="complete-create" onClick={onCreate}>이 취향으로 여행 일정 생성하기</button>
+        <button type="button" className="complete-retry" onClick={onRetry} disabled={isCreating}>취향 분석 다시하기</button>
+        <button type="button" className="complete-create" onClick={onCreate} disabled={isCreating}>
+          {isCreating ? "여행 생성 중..." : "이 취향으로 여행 일정 생성하기"}
+        </button>
       </div>
     </main>
   );
 }
 
-function InviteScreen({ onSend }) {
+function InviteScreen({ onSend, onBack, isSending, errorMessage }) {
   const [emails, setEmails] = useState([""]);
 
   const updateEmail = (index, value) => {
@@ -423,7 +498,7 @@ function InviteScreen({ onSend }) {
     setEmails((current) => current.length < 8 ? [...current, ""] : current);
   };
 
-  const validEmails = emails.filter((email) => email.trim().includes("@"));
+  const validEmails = emails.map((email) => email.trim()).filter((email) => email.includes("@"));
 
   return (
     <main className="phone-screen invite-screen">
@@ -435,35 +510,63 @@ function InviteScreen({ onSend }) {
           {emails.map((email, index) => (
             <div className="invite-email-field" key={index}>
               <span aria-hidden="true">✉</span>
-              <input type="email" value={email} placeholder="example@gmail.com" aria-label={`동행인 이메일 ${index + 1}`} onChange={(event) => updateEmail(index, event.target.value)} />
+              <input
+                type="email"
+                value={email}
+                placeholder="example@gmail.com"
+                aria-label={`동행인 이메일 ${index + 1}`}
+                onChange={(event) => updateEmail(index, event.target.value)}
+              />
             </div>
           ))}
         </div>
+        {errorMessage && <p className="api-error-banner" role="alert">{errorMessage}</p>}
       </div>
       <div className="calendar-confirm-actions">
-        <button className="calendar-edit" type="button" onClick={addCompanion} disabled={emails.length >= 8}>다른 동행인 추가하기</button>
-        <button className="calendar-next" type="button" onClick={() => onSend(validEmails)}>초대 보내기</button>
+        <button className="calendar-edit" type="button" onClick={addCompanion} disabled={emails.length >= 8 || isSending}>
+          다른 동행인 추가하기
+        </button>
+        <button className="calendar-next" type="button" onClick={() => onSend(validEmails)} disabled={isSending}>
+          {isSending ? "초대 전송 중..." : validEmails.length > 0 ? "초대 보내기" : "혼자 진행하기"}
+        </button>
+        {onBack && (
+          <button className="invite-skip-link" type="button" onClick={onBack} disabled={isSending}>
+            이전으로 돌아가기
+          </button>
+        )}
       </div>
     </main>
   );
 }
 
-function InviteSentScreen({ displayName, dates, onDecline, onAccept }) {
+function InviteSentScreen({ invitation, displayName, dates, onDecline, onAccept, isProcessing, errorMessage }) {
   const formatTripDates = () => {
+    if (invitation?.start_date && invitation?.end_date) {
+      const start = parseLocalDate(invitation.start_date);
+      const end = parseLocalDate(invitation.end_date);
+      if (start && end) {
+        return `${start.getFullYear()}.${start.getMonth() + 1}.${start.getDate()}-${end.getMonth() + 1}.${end.getDate()}`;
+      }
+    }
     if (!dates?.start || !dates?.end) return "2026.11.3-11.5";
     const start = dates.start;
     const end = dates.end;
     return `${start.getFullYear()}.${start.getMonth() + 1}.${start.getDate()}-${end.getMonth() + 1}.${end.getDate()}`;
   };
 
+  const destinationLabel = invitation?.destination || "일본";
+  const headingTitle = invitation?.trip_title
+    ? <><strong>{invitation.trip_title}</strong>에<br />초대되었어요.</>
+    : <>{displayName}님이<br />여행에 초대했어요.</>;
+
   return (
     <main className="phone-screen invite-sent-screen">
       <img className="invite-sent-icon" src={inviteSentIcon} alt="함께 여행을 준비하는 두 사람" />
-      <h1>{displayName}님이<br />여행에 초대했어요.</h1>
+      <h1>{headingTitle}</h1>
       <div className="invite-trip-summary">
         <div className="trip-summary-item">
           <span className="trip-summary-symbol luggage-symbol" aria-hidden="true" />
-          <div><small>여행지역</small><strong>일본</strong></div>
+          <div><small>여행지역</small><strong>{destinationLabel}</strong></div>
         </div>
         <div className="trip-summary-divider" />
         <div className="trip-summary-item">
@@ -471,22 +574,30 @@ function InviteSentScreen({ displayName, dates, onDecline, onAccept }) {
           <div><small>여행일정</small><strong>{formatTripDates()}</strong></div>
         </div>
       </div>
+      {errorMessage && <p className="api-error-banner invite-error" role="alert">{errorMessage}</p>}
       <div className="invite-response-actions">
-        <button type="button" className="secondary-action" onClick={onDecline}>거절하기</button>
-        <button type="button" className="primary-action" onClick={onAccept}>수락하기</button>
+        <button type="button" className="secondary-action" onClick={onDecline} disabled={isProcessing}>거절하기</button>
+        <button type="button" className="primary-action" onClick={onAccept} disabled={isProcessing}>
+          {isProcessing ? "처리 중..." : "수락하기"}
+        </button>
       </div>
     </main>
   );
 }
 
-function CompanionWaitingScreen({ participants, onAllComplete }) {
+function CompanionWaitingScreen({ participants, onAllComplete, onGenerateNow, onAddInvite, canGenerateNow, autoStart }) {
   useEffect(() => {
-    const allComplete = participants.length > 0 && participants.every((participant) => participant.status === "complete");
-    if (!allComplete) return undefined;
+    if (!autoStart || !canGenerateNow) return undefined;
 
     const timer = window.setTimeout(onAllComplete, 900);
     return () => window.clearTimeout(timer);
-  }, [participants, onAllComplete]);
+  }, [autoStart, canGenerateNow, onAllComplete]);
+
+  const statusText = (status) => {
+    if (status === "complete") return "완료";
+    if (status === "invite") return "수락 대기";
+    return "진행중";
+  };
 
   return (
     <main className="phone-screen companion-waiting-screen">
@@ -501,11 +612,23 @@ function CompanionWaitingScreen({ participants, onAllComplete }) {
                 ? <img className="participant-avatar" src={participant.avatar} alt="" />
                 : <span className="participant-avatar participant-avatar-placeholder" aria-hidden="true"><i /></span>}
               <span className="participant-name">{participant.name}</span>
-              <strong className={isComplete ? "status-complete" : "status-progress"}>{isComplete ? "완료" : "진행중"}</strong>
+              <strong className={isComplete ? "status-complete" : "status-progress"}>{statusText(participant.status)}</strong>
               <span className={`participant-status-icon ${isComplete ? "complete" : "progress"}`} aria-hidden="true">{isComplete ? "✓" : "⌄"}</span>
             </div>
           );
         })}
+      </div>
+      <div className="waiting-manual-actions">
+        {canGenerateNow && (
+          <button type="button" className="waiting-generate-button" onClick={onGenerateNow}>
+            현재 참여자로 일정 생성하기
+          </button>
+        )}
+        {onAddInvite && (
+          <button type="button" className="waiting-invite-button" onClick={onAddInvite}>
+            동행자 추가 초대
+          </button>
+        )}
       </div>
     </main>
   );
@@ -513,23 +636,46 @@ function CompanionWaitingScreen({ participants, onAllComplete }) {
 
 const aiLoadingSteps = ["여행자 취향 분석 중", "일정 조율 및 최적화 중", "맞춤 여행 일정 생성 중"];
 
-function AiScheduleLoadingScreen({ onComplete }) {
-  const [stage, setStage] = useState(0);
+function AiScheduleLoadingScreen({ jobStatus, isCompleted, errorMessage, onRetry, onBack, onComplete }) {
+  const [fallbackStage, setFallbackStage] = useState(0);
 
   useEffect(() => {
+    if (isCompleted || errorMessage) return undefined;
     const timers = [
-      window.setTimeout(() => setStage(1), 1800),
-      window.setTimeout(() => setStage(2), 3600),
-      window.setTimeout(() => setStage(3), 5400),
+      window.setTimeout(() => setFallbackStage(1), 2200),
+      window.setTimeout(() => setFallbackStage(2), 5000),
     ];
     return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, []);
+  }, [isCompleted, errorMessage]);
+
+  const stage = useMemo(() => {
+    if (isCompleted || jobStatus?.status === "COMPLETED") return 3;
+    if (jobStatus?.status === "RUNNING") {
+      if ((jobStatus.progress_percent ?? 0) >= 60) return 2;
+      return Math.max(1, fallbackStage);
+    }
+    return fallbackStage;
+  }, [isCompleted, jobStatus, fallbackStage]);
 
   useEffect(() => {
-    if (stage !== 3) return undefined;
-    const timer = window.setTimeout(onComplete, 1600);
+    if (stage !== 3 || errorMessage) return undefined;
+    const timer = window.setTimeout(onComplete, 1400);
     return () => window.clearTimeout(timer);
-  }, [stage, onComplete]);
+  }, [stage, errorMessage, onComplete]);
+
+  if (errorMessage) {
+    return (
+      <main className="phone-screen ai-loading-screen ai-error-screen" aria-live="polite">
+        <img src={asset("ai-schedule-loading")} width="163" height="193" alt="" />
+        <h1>일정을 만들지 못했어요</h1>
+        <p className="ai-error-message">{errorMessage}</p>
+        <div className="calendar-confirm-actions">
+          <button type="button" className="calendar-edit" onClick={onBack}>대기 화면으로</button>
+          <button type="button" className="calendar-next" onClick={onRetry}>다시 시도하기</button>
+        </div>
+      </main>
+    );
+  }
 
   if (stage === 3) {
     return (
@@ -545,22 +691,11 @@ function AiScheduleLoadingScreen({ onComplete }) {
 
   return (
     <main className="phone-screen ai-loading-screen" aria-live="polite">
-      <img src={loadingIcon} width="163" height="162" alt="여행 일정을 만드는 지도" />
-      <div className="ai-loading-dots" aria-hidden="true">
-        {[0, 1, 2].map((dot) => <i className={dot === stage ? "active" : ""} key={dot} />)}
-      </div>
+      <img src={asset("ai-schedule-loading")} width="163" height="193" alt="" />
       <h1 key={stage}>{aiLoadingSteps[stage]}</h1>
     </main>
   );
 }
-
-const defaultDaySchedule = [
-  { time: "10:00", endTime: "11:30", title: "센소지 방문", image: heritagePhoto, companions: "나 · 동행자 1 · 동행자 2", description: "센소지는 도쿄 아사쿠사에 있는 도쿄에서 가장 오래된 사찰이에요. 커다란 붉은 등롱이 걸린 가미나리몬을 지나, 상점이 늘어선 나카미세 거리를 따라 걸으면 본당에 도착해요." },
-  { time: "12:00", endTime: "13:00", title: "아사쿠사 점심", image: localFoodPhoto, companions: "나 · 동행자 1 · 동행자 2", description: "아사쿠사의 오래된 골목에서 현지 음식을 맛보며 여유로운 점심 시간을 보내요." },
-  { time: "14:00", endTime: "16:00", title: "각자 즐기는 오후", split: [{ label: "나·동행자 1", title: "갓파바시", image: shoppingPhoto, description: "다양한 조리도구와 일본 특유의 식기점을 둘러보며 취향에 맞는 기념품을 찾아봐요." }, { label: "동행자 2", title: "스미다 공원", image: naturePhoto, description: "스미다강을 따라 조성된 공원에서 도쿄의 풍경을 감상하며 산책해요." }] },
-  { time: "16:00", endTime: "17:00", title: "아즈마바시", image: landmarkPhoto, companions: "나 · 동행자 1 · 동행자 2", description: "스미다강과 도쿄 스카이트리가 보이는 다리 위에서 도시 풍경을 감상해요." },
-  { time: "18:00", endTime: "19:00", title: "초키시마 몬자 타운", image: marketFoodPhoto, companions: "나 · 동행자 1 · 동행자 2", description: "도쿄의 대표적인 몬자야키 골목에서 함께 저녁 식사를 즐겨요." },
-];
 
 const defaultRouteMap = {
   markers: [
@@ -576,7 +711,7 @@ const defaultRouteMap = {
   meetingPoint: { x: 46, y: 86, label: "다시 만나는 장소" },
 };
 
-function ScheduleDetailHeader({ dayIndex, date, onBack }) {
+function ScheduleDetailHeader({ dayIndex, date, destination = "도쿄", onBack }) {
   const dateLabel = date ? `${date.getMonth() + 1}월 ${date.getDate()}일` : "11월 3일";
   return (
     <>
@@ -584,18 +719,27 @@ function ScheduleDetailHeader({ dayIndex, date, onBack }) {
         <button type="button" onClick={onBack} aria-label="DAY 일정으로 돌아가기"><svg width="9" height="17" viewBox="0 0 9 17" fill="none" aria-hidden="true"><path d="M8 1 1 8.5 8 16" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
         <h1>일정 상세</h1>
       </header>
-      <p className="place-day-meta"><strong>Day {dayIndex + 1}</strong><span aria-hidden="true" />{dateLabel} · 도쿄</p>
+      <p className="place-day-meta"><strong>Day {dayIndex + 1}</strong><span aria-hidden="true" />{dateLabel} · {destination}</p>
     </>
   );
 }
 
-function RouteMapScreen({ dayIndex, date, mapData = defaultRouteMap, onBack }) {
-  const mapImage = mapData.imageUrl ?? (mapData === defaultRouteMap ? asset("route-map-photo") : null);
+function RouteMapScreen({ dayIndex, date, destination, mapData = defaultRouteMap, onBack }) {
+  const markers = mapData?.markers ?? [];
+  const routes = mapData?.routes ?? [];
+  const meetingPoint = mapData?.meetingPoint ?? null;
+  const mapImage = mapData?.imageUrl ?? (mapData === defaultRouteMap ? asset("route-map-photo") : null);
+  const hasAnyPoints = Boolean(mapImage || markers.length > 0);
+
   return (
     <main className="phone-screen route-map-screen">
-      <ScheduleDetailHeader dayIndex={dayIndex} date={date} onBack={onBack} />
+      <ScheduleDetailHeader dayIndex={dayIndex} date={date} destination={destination} onBack={onBack} />
       <div className="route-map-canvas">
-        {mapImage ? (
+        {!hasAnyPoints ? (
+          <div className="route-map-empty">
+            <p>이 일차에는 좌표가 포함된 장소가 아직 없습니다.</p>
+          </div>
+        ) : mapImage ? (
           <img className="route-map-image" src={mapImage} alt="일정 장소와 동행자 경로 지도" />
         ) : (
           <>
@@ -608,35 +752,37 @@ function RouteMapScreen({ dayIndex, date, mapData = defaultRouteMap, onBack }) {
                 <path d="M0 34 L55 5 M0 69 L62 35 M20 100 L63 72 M74 95 L100 75" />
               </g>
               <g fill="none" stroke="#a064dd" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-                {mapData.routes.map((route) => <polyline key={route.id} points={route.points} strokeDasharray={route.type === "dashed" ? "3 3" : undefined} />)}
+                {routes.map((route) => <polyline key={route.id} points={route.points} strokeDasharray={route.type === "dashed" ? "3 3" : undefined} />)}
               </g>
             </svg>
-            {mapData.markers.map((marker) => {
-              const isMeetingPoint = marker.x === mapData.meetingPoint.x && marker.y === mapData.meetingPoint.y;
+            {markers.map((marker, idx) => {
+              const isMeetingPoint = Boolean(meetingPoint && marker.x === meetingPoint.x && marker.y === meetingPoint.y);
               return (
-                <div className={isMeetingPoint ? "route-map-marker at-meeting-point" : "route-map-marker"} style={{ left: `${marker.x}%`, top: `${marker.y}%` }} key={marker.id}>
+                <div className={isMeetingPoint ? "route-map-marker at-meeting-point" : "route-map-marker"} style={{ left: `${marker.x}%`, top: `${marker.y}%` }} key={`${marker.id ?? idx}-${idx}`}>
                   {!isMeetingPoint && <span />}
                   <b>{marker.label}</b>
                 </div>
               );
             })}
-            <span className="route-meeting-point" style={{ left: `${mapData.meetingPoint.x}%`, top: `${mapData.meetingPoint.y}%` }} aria-label={mapData.meetingPoint.label} />
+            {meetingPoint && (
+              <span className="route-meeting-point" style={{ left: `${meetingPoint.x}%`, top: `${meetingPoint.y}%` }} aria-label={meetingPoint.label} />
+            )}
           </>
         )}
         <div className="route-map-controls" aria-hidden="true"><span>＋</span><span>−</span><span>↙</span></div>
       </div>
       <div className="route-map-legend" style={{ backgroundImage: `url("${asset("route-map-toolbar")}")` }}>
-        {mapData.routes.map((route) => <p key={route.id}><i className={route.type} /><span>{route.label}</span></p>)}
-        <p><i className="meeting" /><span>{mapData.meetingPoint.label}</span></p>
+        {routes.map((route) => <p key={route.id}><i className={route.type} /><span>{route.label}</span></p>)}
+        {meetingPoint && <p><i className="meeting" /><span>{meetingPoint.label}</span></p>}
       </div>
     </main>
   );
 }
 
-function PlaceDetailScreen({ place, dayIndex, date, nextEvent, onBack, onMap }) {
+function PlaceDetailScreen({ place, dayIndex, date, destination, nextEvent, onBack, onMap }) {
   return (
     <main className="phone-screen place-detail-screen">
-      <ScheduleDetailHeader dayIndex={dayIndex} date={date} onBack={onBack} />
+      <ScheduleDetailHeader dayIndex={dayIndex} date={date} destination={destination} onBack={onBack} />
       <h2>{place.title}</h2>
       <img className="place-detail-image" src={place.image ?? heritagePhoto} alt={`${place.title} 풍경`} />
       <div className="place-visit-info">
@@ -646,10 +792,12 @@ function PlaceDetailScreen({ place, dayIndex, date, nextEvent, onBack, onMap }) 
         </p>
         <p>
           <img className="place-info-icon" src={asset("place-companions")} width="30" height="23" alt="" />
-          <b>함께하는 사람</b><strong>{place.companions ?? "나 · 동행자 1 · 동행자 2"}</strong>
+          <b>함께하는 사람</b><strong>{place.companions ?? "나"}</strong>
         </p>
       </div>
-      <p className="place-description">{place.description ?? `${place.title}에서 여행자들의 취향에 맞춘 시간을 보내요.`}</p>
+      <p className="place-description">
+        {place.recommendationReason || place.description || `${place.title}에서 여행자들의 취향에 맞춘 시간을 보내요.`}
+      </p>
       {nextEvent && (
         <div className="place-next-event">
           <b>다음 일정</b>
@@ -680,70 +828,172 @@ function PurpleTimeSelect({ value, onChange, label, min }) {
   );
 }
 
-function AddScheduleScreen({ onBack, onAdd }) {
+function AddScheduleScreen({ onBack, onAdd, onSearchPlaces }) {
   const [query, setQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
   const [selectedPlace, setSelectedPlace] = useState(null);
-  const [startTime, setStartTime] = useState("00:00");
-  const [endTime, setEndTime] = useState("00:00");
-  const [scheduleType, setScheduleType] = useState(null);
-  const hasValidTimeRange = startTime !== "" && endTime !== "" && endTime > startTime;
+  const [startTime, setStartTime] = useState("12:00");
+  const [endTime, setEndTime] = useState("13:00");
+  const [scheduleType, setScheduleType] = useState("common");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState(null);
 
-  const searchPlace = () => {
-    const title = query.trim() || "아사쿠사 점심";
-    setSelectedPlace({ title });
-    setQuery(title);
-    setStartTime("12:00");
-    setEndTime("13:00");
-    setScheduleType("common");
+  const effectiveTitle = (selectedPlace?.title ?? query.trim());
+  const hasValidTimeRange = startTime !== "" && endTime !== "" && endTime > startTime && effectiveTitle.length > 0;
+
+  const handleSearchPlace = async () => {
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setErrorMessage(null);
+
+    if (!onSearchPlaces) {
+      setSelectedPlace({ title: trimmed });
+      return;
+    }
+
+    setIsSearching(true);
+    try {
+      const results = await onSearchPlaces(trimmed);
+      setSearchResults(results ?? []);
+      setHasSearched(true);
+      if (results?.length === 1) {
+        setSelectedPlace({
+          placeId: results[0].place_id,
+          title: results[0].name,
+          address: results[0].address,
+          category: results[0].category,
+        });
+      }
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "장소 검색에 실패했습니다.");
+    } finally {
+      setIsSearching(false);
+    }
   };
 
-  const submitSchedule = () => {
-    onAdd({
-      time: startTime,
-      endTime,
-      title: (selectedPlace?.title ?? query.trim()) || "새 일정",
-      type: scheduleType ?? "common",
-      companions: "나 · 동행자 1 · 동행자 2",
+  const handleSelectResult = (place) => {
+    setSelectedPlace({
+      placeId: place.place_id,
+      title: place.name,
+      address: place.address,
+      category: place.category,
     });
+    setQuery(place.name);
+    setSearchResults([]);
+  };
+
+  const submitSchedule = async () => {
+    if (!hasValidTimeRange || isSubmitting) return;
+    setErrorMessage(null);
+    setIsSubmitting(true);
+    try {
+      await onAdd({
+        placeId: selectedPlace?.placeId ?? null,
+        time: startTime,
+        endTime,
+        title: effectiveTitle,
+        type: scheduleType ?? "common",
+        companions: "나",
+      });
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "일정을 추가하지 못했습니다.");
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <main className="phone-screen add-schedule-screen">
       <header className="add-schedule-header"><button type="button" onClick={onBack} aria-label="일정 편집으로 돌아가기">‹</button><h1>일정 추가</h1></header>
-      <form className="place-search" onSubmit={(event) => { event.preventDefault(); searchPlace(); }}>
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="장소 검색하기" aria-label="추가할 장소 검색" />
-        <button type="submit" aria-label="장소 검색"><span /></button>
+      <form className="place-search" onSubmit={(event) => { event.preventDefault(); handleSearchPlace(); }}>
+        <input
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            if (selectedPlace && event.target.value !== selectedPlace.title) {
+              setSelectedPlace(null);
+            }
+          }}
+          placeholder="장소 검색 또는 일정명 입력"
+          aria-label="추가할 장소 검색"
+        />
+        <button type="submit" aria-label="장소 검색" disabled={isSearching}><span /></button>
       </form>
-      <div className={selectedPlace ? "add-schedule-map-placeholder selected" : "add-schedule-map-placeholder"}>{selectedPlace ? null : <span>지도</span>}</div>
+      {searchResults.length > 0 && (
+        <ul className="place-search-results" aria-label="장소 검색 결과">
+          {searchResults.map((place) => (
+            <li key={place.place_id}>
+              <button type="button" onClick={() => handleSelectResult(place)}>
+                <strong>{place.name}</strong>
+                {(place.category || place.address) && (
+                  <small>{[place.category, place.address].filter(Boolean).join(" · ")}</small>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {hasSearched && searchResults.length === 0 && !selectedPlace && (
+        <p className="place-search-empty">검색 결과가 없어도 입력한 이름 그대로 추가할 수 있어요.</p>
+      )}
+      <div className={selectedPlace ? "add-schedule-map-placeholder selected" : "add-schedule-map-placeholder"}>
+        {selectedPlace ? (
+          <div className="selected-place-card">
+            <strong>{selectedPlace.title}</strong>
+            {selectedPlace.address && <span>{selectedPlace.address}</span>}
+          </div>
+        ) : (
+          <span>{query.trim() ? `"${query.trim()}" 직접 입력` : "지도"}</span>
+        )}
+      </div>
       {selectedPlace && <h2>{selectedPlace.title}</h2>}
       <div className="add-schedule-times">
         <label><span>시작 시간</span><PurpleTimeSelect value={startTime} onChange={setStartTime} label="시작 시간" /></label>
         <label><span>종료 시간</span><PurpleTimeSelect value={endTime} onChange={setEndTime} label="종료 시간" min={startTime} /></label>
       </div>
       <div className="add-schedule-types" aria-label="일정 유형">
-        {[{ id: "common", label: "공통 일정" }, { id: "separate", label: "분리 일정" }, { id: "alternate", label: "번갈아 일정" }].map((type) => <button type="button" className={scheduleType === type.id ? "active" : ""} onClick={() => setScheduleType(type.id)} key={type.id}>{type.label}</button>)}
+        {[{ id: "common", label: "공통 일정" }, { id: "separate", label: "분리 일정" }, { id: "alternate", label: "번갈아 일정" }].map((type) => (
+          <button type="button" className={scheduleType === type.id ? "active" : ""} onClick={() => setScheduleType(type.id)} key={type.id}>
+            {type.label}
+          </button>
+        ))}
       </div>
-      <button className="wide-action add-schedule-submit" type="button" onClick={submitSchedule} disabled={!hasValidTimeRange}>일정 추가</button>
+      {errorMessage && <p className="api-error-banner" role="alert">{errorMessage}</p>}
+      <button className="wide-action add-schedule-submit" type="button" onClick={submitSchedule} disabled={!hasValidTimeRange || isSubmitting}>
+        {isSubmitting ? "추가 중..." : "일정 추가"}
+      </button>
     </main>
   );
 }
 
-function ScheduleEditScreen({ days, initialDayIndex, onDaysChange, onConfirm }) {
+function ScheduleEditScreen({
+  days,
+  initialDayIndex,
+  onDaysChange,
+  onAddItem,
+  onUpdateItem,
+  onDeleteItem,
+  onSearchPlaces,
+  onConfirm,
+}) {
   const [activeDayIndex, setActiveDayIndex] = useState(initialDayIndex);
   const [showAddSchedule, setShowAddSchedule] = useState(false);
   const [selectedEventIndex, setSelectedEventIndex] = useState(null);
   const [sheetMode, setSheetMode] = useState("menu");
   const [editDraft, setEditDraft] = useState({ title: "", time: "", endTime: "" });
-  const activeDay = days[activeDayIndex];
+  const [isMutating, setIsMutating] = useState(false);
+  const [sheetError, setSheetError] = useState(null);
+
+  const activeDay = days[activeDayIndex] ?? days[0];
   const hours = Array.from({ length: 15 }, (_, index) => index + 10);
 
-  const updateEvent = (eventIndex, field, value) => {
-    onDaysChange((current) => current.map((day, dayIndex) => dayIndex === activeDayIndex
-      ? { ...day, schedule: day.schedule.map((event, index) => index === eventIndex ? { ...event, [field]: value } : event) }
-      : day));
-  };
-
-  const addEvent = (newEvent) => {
+  const addEvent = async (newEvent) => {
+    if (onAddItem) {
+      await onAddItem(activeDay, newEvent);
+      setShowAddSchedule(false);
+      return;
+    }
     onDaysChange((current) => current.map((day, dayIndex) => dayIndex === activeDayIndex
       ? { ...day, schedule: [...day.schedule, newEvent].sort((first, second) => first.time.localeCompare(second.time)) }
       : day));
@@ -755,37 +1005,92 @@ function ScheduleEditScreen({ days, initialDayIndex, onDaysChange, onConfirm }) 
     setSelectedEventIndex(eventIndex);
     setEditDraft({ title: event.title, time: event.time, endTime: event.endTime ?? event.time });
     setSheetMode("menu");
+    setSheetError(null);
   };
 
   const closeEventSheet = () => {
+    if (isMutating) return;
+    setSelectedEventIndex(null);
+    setSheetMode("menu");
+    setSheetError(null);
+  };
+
+  const saveEventChanges = async () => {
+    const targetEvent = activeDay.schedule[selectedEventIndex];
+    if (!targetEvent) return;
+    const nextTitle = editDraft.title.trim() || "새 일정";
+    const nextStart = editDraft.time || "10:00";
+    const nextEnd = editDraft.endTime || nextStart;
+
+    if (onUpdateItem && targetEvent.id) {
+      setIsMutating(true);
+      setSheetError(null);
+      try {
+        await onUpdateItem(targetEvent.id, {
+          title: nextTitle,
+          start_time: nextStart,
+          end_time: nextEnd,
+        });
+        setSelectedEventIndex(null);
+        setSheetMode("menu");
+      } catch (error) {
+        setSheetError(error instanceof Error ? error.message : "일정을 수정하지 못했습니다.");
+      } finally {
+        setIsMutating(false);
+      }
+      return;
+    }
+
+    onDaysChange((current) => current.map((day, dayIndex) => dayIndex === activeDayIndex
+      ? {
+          ...day,
+          schedule: day.schedule.map((event, index) =>
+            index === selectedEventIndex
+              ? { ...event, title: nextTitle, time: nextStart, endTime: nextEnd }
+              : event,
+          ),
+        }
+      : day));
     setSelectedEventIndex(null);
     setSheetMode("menu");
   };
 
-  const saveEventChanges = () => {
-    updateEvent(selectedEventIndex, "title", editDraft.title.trim() || "새 일정");
-    updateEvent(selectedEventIndex, "time", editDraft.time || "10:00");
-    updateEvent(selectedEventIndex, "endTime", editDraft.endTime || editDraft.time || "11:00");
-    closeEventSheet();
-  };
+  const deleteEvent = async () => {
+    const targetEvent = activeDay.schedule[selectedEventIndex];
+    if (!targetEvent) return;
 
-  const deleteEvent = () => {
+    if (onDeleteItem && targetEvent.id) {
+      setIsMutating(true);
+      setSheetError(null);
+      try {
+        await onDeleteItem(targetEvent.id);
+        setSelectedEventIndex(null);
+        setSheetMode("menu");
+      } catch (error) {
+        setSheetError(error instanceof Error ? error.message : "일정을 삭제하지 못했습니다.");
+      } finally {
+        setIsMutating(false);
+      }
+      return;
+    }
+
     onDaysChange((current) => current.map((day, dayIndex) => dayIndex === activeDayIndex
       ? { ...day, schedule: day.schedule.filter((_, index) => index !== selectedEventIndex) }
       : day));
-    closeEventSheet();
+    setSelectedEventIndex(null);
+    setSheetMode("menu");
   };
 
   const getEventStyle = (event) => {
-    const [hour, minute] = event.time.split(":").map(Number);
-    const start = hour + minute / 60;
+    const [hour, minute] = (event.time || "10:00").split(":").map(Number);
+    const start = hour + (minute || 0) / 60;
     const endParts = (event.endTime ?? "").split(":").map(Number);
     const end = Number.isFinite(endParts[0]) ? endParts[0] + (endParts[1] || 0) / 60 : start + 1;
     return { top: `${Math.max(0, start - 10) * 79}px`, height: `${Math.max(76, Math.min(236, (end - start) * 79))}px` };
   };
 
   const formatKoreanTime = (value) => {
-    const [hourString, minute = "00"] = value.split(":");
+    const [hourString, minute = "00"] = (value || "10:00").split(":");
     const hour = Number(hourString);
     const period = hour < 12 ? "오전" : "오후";
     const displayHour = hour % 12 || 12;
@@ -799,7 +1104,7 @@ function ScheduleEditScreen({ days, initialDayIndex, onDaysChange, onConfirm }) 
   };
 
   if (showAddSchedule) {
-    return <AddScheduleScreen onBack={() => setShowAddSchedule(false)} onAdd={addEvent} />;
+    return <AddScheduleScreen onBack={() => setShowAddSchedule(false)} onAdd={addEvent} onSearchPlaces={onSearchPlaces} />;
   }
 
   return (
@@ -822,7 +1127,7 @@ function ScheduleEditScreen({ days, initialDayIndex, onDaysChange, onConfirm }) 
           <div className="schedule-grid-lines">{hours.map((hour) => <i key={hour} />)}</div>
           <div className="schedule-edit-events">
             {activeDay.schedule.map((event, index) => (
-              <button className="schedule-edit-event" type="button" style={getEventStyle(event)} onClick={() => openEventSheet(index)} key={`${event.time}-${index}`}>
+              <button className="schedule-edit-event" type="button" style={getEventStyle(event)} onClick={() => openEventSheet(index)} key={`${event.id ?? event.time}-${index}`}>
                 <strong>{event.title}</strong>
                 <small>{formatKoreanTime(event.time)} - {formatKoreanTime(event.endTime ?? event.time)}</small>
               </button>
@@ -839,8 +1144,9 @@ function ScheduleEditScreen({ days, initialDayIndex, onDaysChange, onConfirm }) 
               <>
                 <h2>{activeDay.schedule[selectedEventIndex]?.title}</h2>
                 <p>DAY {activeDayIndex + 1} · {activeDay.schedule[selectedEventIndex]?.time}</p>
-                <button type="button" className="event-sheet-action edit" onClick={() => setSheetMode("edit")}><span aria-hidden="true">✎</span>일정 수정</button>
-                <button type="button" className="event-sheet-action delete" onClick={deleteEvent}><span className="trash-icon" aria-hidden="true" />일정 삭제</button>
+                {sheetError && <p className="api-error-banner" role="alert">{sheetError}</p>}
+                <button type="button" className="event-sheet-action edit" onClick={() => setSheetMode("edit")} disabled={isMutating}><span aria-hidden="true">✎</span>일정 수정</button>
+                <button type="button" className="event-sheet-action delete" onClick={deleteEvent} disabled={isMutating}><span className="trash-icon" aria-hidden="true" />{isMutating ? "삭제 중..." : "일정 삭제"}</button>
               </>
             ) : (
               <>
@@ -850,7 +1156,11 @@ function ScheduleEditScreen({ days, initialDayIndex, onDaysChange, onConfirm }) 
                   <label className="event-sheet-field"><span>시작 시간</span><PurpleTimeSelect value={editDraft.time} onChange={(time) => setEditDraft((current) => ({ ...current, time }))} label="수정할 시작 시간" /></label>
                   <label className="event-sheet-field"><span>종료 시간</span><PurpleTimeSelect value={editDraft.endTime} onChange={(endTime) => setEditDraft((current) => ({ ...current, endTime }))} label="수정할 종료 시간" min={editDraft.time} /></label>
                 </div>
-                <div className="event-sheet-edit-actions"><button type="button" onClick={() => setSheetMode("menu")}>취소</button><button type="button" onClick={saveEventChanges}>저장</button></div>
+                {sheetError && <p className="api-error-banner" role="alert">{sheetError}</p>}
+                <div className="event-sheet-edit-actions">
+                  <button type="button" onClick={() => setSheetMode("menu")} disabled={isMutating}>취소</button>
+                  <button type="button" onClick={saveEventChanges} disabled={isMutating}>{isMutating ? "저장 중..." : "저장"}</button>
+                </div>
               </>
             )}
           </section>
@@ -860,24 +1170,46 @@ function ScheduleEditScreen({ days, initialDayIndex, onDaysChange, onConfirm }) 
   );
 }
 
-function DayDetailScreen({ days, dayIndex, startDate, onBack, onDaysChange }) {
+function DayDetailScreen({
+  days,
+  dayIndex,
+  startDate,
+  destination = "도쿄",
+  onBack,
+  onDaysChange,
+  onAddItem,
+  onUpdateItem,
+  onDeleteItem,
+  onSearchPlaces,
+}) {
   const day = days[dayIndex];
   const [selectedPlace, setSelectedPlace] = useState(null);
   const [showMap, setShowMap] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
 
   if (showEditor) {
-    return <ScheduleEditScreen days={days} initialDayIndex={dayIndex} onDaysChange={onDaysChange} onConfirm={() => setShowEditor(false)} />;
+    return (
+      <ScheduleEditScreen
+        days={days}
+        initialDayIndex={dayIndex}
+        onDaysChange={onDaysChange}
+        onAddItem={onAddItem}
+        onUpdateItem={onUpdateItem}
+        onDeleteItem={onDeleteItem}
+        onSearchPlaces={onSearchPlaces}
+        onConfirm={() => setShowEditor(false)}
+      />
+    );
   }
 
   const detailDate = startDate ? new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + dayIndex) : null;
 
   if (showMap) {
-    return <RouteMapScreen dayIndex={dayIndex} date={detailDate} mapData={day.map ?? defaultRouteMap} onBack={() => setShowMap(false)} />;
+    return <RouteMapScreen dayIndex={dayIndex} date={detailDate} destination={destination} mapData={day.map ?? defaultRouteMap} onBack={() => setShowMap(false)} />;
   }
 
   if (selectedPlace) {
-    return <PlaceDetailScreen place={selectedPlace.place} dayIndex={dayIndex} date={detailDate} nextEvent={selectedPlace.nextEvent} onBack={() => setSelectedPlace(null)} onMap={() => setShowMap(true)} />;
+    return <PlaceDetailScreen place={selectedPlace.place} dayIndex={dayIndex} date={detailDate} destination={destination} nextEvent={selectedPlace.nextEvent} onBack={() => setSelectedPlace(null)} onMap={() => setShowMap(true)} />;
   }
 
   return (
@@ -890,7 +1222,7 @@ function DayDetailScreen({ days, dayIndex, startDate, onBack, onDaysChange }) {
         </header>
         <div className="day-timeline" style={{ "--timeline-line-height": `${522 + Math.max(0, day.schedule.length - 5) * 78}px` }}>
           {day.schedule.map((event, eventIndex) => (
-            <div className="timeline-event" key={`${event.time}-${eventIndex}`}>
+            <div className="timeline-event" key={`${event.id ?? event.time}-${eventIndex}`}>
               <time>{event.time}</time>
               <span className={event.type === "separate" ? "timeline-node filled" : "timeline-node"} />
               <div className="timeline-event-content">
@@ -913,23 +1245,34 @@ function DayDetailScreen({ days, dayIndex, startDate, onBack, onDaysChange }) {
   );
 }
 
-function ItineraryResultScreen({ dates, participantCount, itinerary }) {
-  const [filter, setFilter] = useState("common");
+function ItineraryResultScreen({
+  dates,
+  participantCount,
+  itinerary,
+  onDaysChange,
+  onAddItem,
+  onUpdateItem,
+  onDeleteItem,
+  onSearchPlaces,
+  onStart,
+  onRegenerate,
+  isActivating,
+  errorMessage,
+}) {
+  const [filter, setFilter] = useState(null);
   const [selectedDay, setSelectedDay] = useState(null);
   const filters = [
     { id: "common", label: "공통 일정" },
     { id: "separate", label: "분리 일정" },
     { id: "alternate", label: "번갈아 일정" },
   ];
-  const [days, setDays] = useState(() => (itinerary?.days ?? [1, 2, 3].map((id) => ({
-    id,
-    title: "프로그램명",
-    images: [null, null, null],
-    schedule: defaultDaySchedule.map((event) => ({ ...event, split: event.split?.map((item) => ({ ...item })) })),
-  }))).map((day) => ({
-    ...day,
-    schedule: day.schedule ?? defaultDaySchedule.map((event) => ({ ...event, split: event.split?.map((item) => ({ ...item })) })),
-  })));
+
+  const days = useMemo(() => itinerary?.days ?? [], [itinerary?.days]);
+  const filteredDays = useMemo(() => {
+    const entries = days.map((day, index) => ({ day, index }));
+    if (!filter) return entries;
+    return entries.filter(({ day }) => (day.schedule ?? []).some((item) => (item.type ?? "common") === filter));
+  }, [days, filter]);
 
   const formatResultDates = () => {
     if (!dates?.start || !dates?.end) return "2026.11.3-11.5";
@@ -942,8 +1285,13 @@ function ItineraryResultScreen({ dates, participantCount, itinerary }) {
         days={days}
         dayIndex={selectedDay}
         startDate={dates?.start}
+        destination={itinerary?.destination ?? "일본"}
         onBack={() => setSelectedDay(null)}
-        onDaysChange={setDays}
+        onDaysChange={onDaysChange}
+        onAddItem={onAddItem}
+        onUpdateItem={onUpdateItem}
+        onDeleteItem={onDeleteItem}
+        onSearchPlaces={onSearchPlaces}
       />
     );
   }
@@ -952,17 +1300,26 @@ function ItineraryResultScreen({ dates, participantCount, itinerary }) {
     <main className="phone-screen itinerary-result-screen">
       <h1>일정을 확인해보세요!</h1>
       <div className="result-summary">
-        <div className="result-summary-region"><small>여행지역</small><strong>일본</strong></div>
+        <div className="result-summary-region"><small>여행지역</small><strong>{itinerary?.destination ?? "일본"}</strong></div>
         <div className="result-summary-people"><small>동행 인원</small><strong>총 {participantCount}명</strong></div>
         <div className="result-summary-dates"><small>여행일정</small><strong>{formatResultDates()}</strong></div>
       </div>
       <div className="result-filters" role="tablist" aria-label="일정 유형">
         {filters.map((item) => (
-          <button type="button" role="tab" aria-selected={filter === item.id} className={filter === item.id ? "active" : ""} onClick={() => setFilter(item.id)} key={item.id}>{item.label}</button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filter === item.id}
+            className={filter === item.id ? "active" : ""}
+            onClick={() => setFilter(filter === item.id ? null : item.id)}
+            key={item.id}
+          >
+            {item.label}
+          </button>
         ))}
       </div>
       <div className="result-day-list">
-        {days.map((day, dayIndex) => (
+        {filteredDays.map(({ day, index: dayIndex }) => (
           <button className="result-day-card" type="button" onClick={() => setSelectedDay(dayIndex)} key={day.id ?? dayIndex}>
             <span className="result-day-heading"><b>DAY {dayIndex + 1}</b><strong>{day.title ?? "프로그램명"}</strong></span>
             <span className="result-image-row">
@@ -975,87 +1332,901 @@ function ItineraryResultScreen({ dates, participantCount, itinerary }) {
             <span className="result-card-chevron" aria-hidden="true">›</span>
           </button>
         ))}
+        {filteredDays.length === 0 && (
+          <p className="trip-plan-empty">선택한 일정 유형이 포함된 날이 없습니다.</p>
+        )}
       </div>
-      <button className="wide-action result-start-button" type="button">여행 시작하기</button>
+      {errorMessage && <p className="api-error-banner" role="alert">{errorMessage}</p>}
+      <div className="result-footer-actions">
+        {onRegenerate && (
+          <button type="button" className="result-regenerate-button" onClick={onRegenerate} disabled={isActivating}>
+            일정 다시 만들기
+          </button>
+        )}
+        <button className="wide-action result-start-button" type="button" onClick={() => onStart(days)} disabled={isActivating || days.length === 0}>
+          {isActivating ? "일정 확정 중..." : "여행 시작하기"}
+        </button>
+      </div>
     </main>
   );
 }
 
-function App({ currentUser = null, participants = null, itinerary = null }) {
-  const [screen, setScreen] = useState("splash");
+function OnboardingApp({ initialScreen = "splash" }) {
+  const [screen, setScreen] = useState(initialScreen);
+  const [splashComplete, setSplashComplete] = useState(initialScreen !== "splash");
+  const [authReady, setAuthReady] = useState(false);
+
+  const [currentUser, setCurrentUser] = useState(null);
+  const [preferenceProfile, setPreferenceProfile] = useState(null);
+  const [pendingInvitations, setPendingInvitations] = useState([]);
+  const [trips, setTrips] = useState([]);
+  const [activeTrip, setActiveTrip] = useState(null);
+  const [tripDetail, setTripDetail] = useState(null);
+  const [sentInvitations, setSentInvitations] = useState([]);
+  const [activeItinerary, setActiveItinerary] = useState(null);
+
   const [intro, setIntro] = useState(0);
   const [quizStep, setQuizStep] = useState(0);
   const [quizSelections, setQuizSelections] = useState({});
-  const [tripDates, setTripDates] = useState(null);
-  const [invitedEmails, setInvitedEmails] = useState([]);
-  const [demoCompletedCount, setDemoCompletedCount] = useState(0);
-  const [generatedItinerary, setGeneratedItinerary] = useState(itinerary);
-  const [itineraryError, setItineraryError] = useState(null);
-  const displayName = getDisplayName(currentUser);
-  const waitingParticipants = participants ?? [
-    { id: "me", name: "나", status: "complete", avatar: currentUser?.picture },
-    ...invitedEmails.map((email, index) => ({ id: email || `companion-${index}`, name: `동행자 ${index + 1}`, status: index < demoCompletedCount ? "complete" : "progress" })),
-  ];
+  const [quizReturnTarget, setQuizReturnTarget] = useState("survey");
+  const [inviteReturnTarget, setInviteReturnTarget] = useState("waiting");
 
-  useEffect(() => {
-    const transitionTimer = window.setTimeout(() => setScreen("transition"), SPLASH_DURATION);
-    const loginTimer = window.setTimeout(() => setScreen("login"), SPLASH_DURATION + TRANSITION_DURATION);
-    return () => { window.clearTimeout(transitionTimer); window.clearTimeout(loginTimer); };
+  const [tripDates, setTripDates] = useState(null);
+  const [tripConditions, setTripConditions] = useState({
+    companion: "친구",
+    transport: "대중교통",
+    budget: "50만원-100만원",
+    tempo: "적당히",
+  });
+
+  const [activeJobStatus, setActiveJobStatus] = useState(null);
+  const [generationDone, setGenerationDone] = useState(false);
+  const [itineraryError, setItineraryError] = useState(null);
+  const [screenError, setScreenError] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const loginHandledRef = useRef(false);
+  const generationAbortRef = useRef(null);
+  const generationStartRef = useRef(null);
+  const [attemptedGenerationTrips, setAttemptedGenerationTrips] = useState(() => new Set());
+  const markGenerationAttempt = useCallback((tripId) => {
+    setAttemptedGenerationTrips(previous => previous.has(tripId) ? previous : new Set([...previous, tripId]));
   }, []);
 
-  useEffect(() => {
-    if (screen !== "waiting" || participants || demoCompletedCount >= invitedEmails.length) return undefined;
-    const timer = window.setTimeout(() => setDemoCompletedCount((current) => current + 1), 1400);
-    return () => window.clearTimeout(timer);
-  }, [screen, participants, invitedEmails.length, demoCompletedCount]);
+  const displayName = getDisplayName(currentUser);
+  const preferenceTags = useMemo(() => extractPreferenceTags(preferenceProfile), [preferenceProfile]);
+  const preferenceTitle = useMemo(() => derivePreferenceTitle(preferenceTags), [preferenceTags]);
 
-  const startAiGeneration = async () => {
-    setItineraryError(null);
-    setScreen("aiScheduleLoading");
-    try {
-      const result = itinerary ?? await generateAiItinerary({
-        destination: "일본",
-        dates: tripDates,
-        participants: waitingParticipants,
-        preferences: quizSelections,
-      });
-      setGeneratedItinerary(result);
-    } catch (error) {
-      setItineraryError(error instanceof Error ? error.message : "일정을 생성하지 못했습니다.");
+  const waitingParticipants = useMemo(() => {
+    const members = (tripDetail?.members ?? []).map((member) => ({
+      id: member.user_id,
+      name: currentUser?.id && member.user_id === currentUser.id ? "나" : member.nickname,
+      status: member.has_preference ? "complete" : "progress",
+      avatar: member.profile_image_url,
+    }));
+
+    const pending = (sentInvitations ?? [])
+      .filter((inv) => inv.status === "PENDING")
+      .map((inv) => ({
+        id: inv.invitation_id,
+        name: inv.invitee_email || "초대된 동행자",
+        status: "invite",
+        avatar: null,
+      }));
+
+    if (members.length === 0 && currentUser) {
+      return [{ id: currentUser.id, name: "나", status: preferenceProfile ? "complete" : "progress", avatar: currentUser.profile_image_url }, ...pending];
     }
+    return [...members, ...pending];
+  }, [tripDetail, sentInvitations, currentUser, preferenceProfile]);
+
+  const effectiveDates = useMemo(() => {
+    if (activeTrip?.start_date && activeTrip?.end_date) {
+      const start = parseLocalDate(activeTrip.start_date);
+      const end = parseLocalDate(activeTrip.end_date);
+      if (start && end) return { start, end };
+    }
+    return tripDates;
+  }, [activeTrip, tripDates]);
+
+  const clearAbortController = () => {
+    if (generationAbortRef.current) {
+      generationAbortRef.current.abort();
+      generationAbortRef.current = null;
+    }
+  };
+
+  useEffect(() => () => clearAbortController(), []);
+
+  const syncItineraryFromDetail = useCallback((detail, trip, members, userId) => {
+    const adapted = adaptItineraryDetail(detail, trip, members, userId);
+    setActiveItinerary(adapted);
+    return adapted;
+  }, []);
+
+  const resumeJobPolling = useCallback(
+    async (trip, detail, jobId, userId) => {
+      clearAbortController();
+      const controller = new AbortController();
+      generationAbortRef.current = controller;
+
+      setItineraryError(null);
+      setGenerationDone(false);
+      setScreen("aiScheduleLoading");
+
+      try {
+        const itineraryDetail = await pollGenerationJobUntilComplete(trip.trip_id, jobId, {
+          signal: controller.signal,
+          onStatusChange: (status) => setActiveJobStatus(status),
+        });
+        syncItineraryFromDetail(itineraryDetail, trip, detail.members, userId);
+        setGenerationDone(true);
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+        setItineraryError(error instanceof Error ? error.message : "일정을 생성하지 못했습니다.");
+      }
+    },
+    [syncItineraryFromDetail],
+  );
+
+  const loadTripWorkspace = useCallback(
+    async (tripId, userOverride = null) => {
+      const targetUserId = userOverride?.id ?? currentUser?.id;
+      const [detail, itineraries, sent, jobs] = await Promise.all([
+        getTripDetail(tripId),
+        getItineraries(tripId),
+        getSentInvitations(tripId),
+        getGenerationJobs(tripId),
+      ]);
+
+      setActiveTrip(detail);
+      setTripDetail(detail);
+      setSentInvitations(sent ?? []);
+
+      if ((jobs ?? []).length > 0) markGenerationAttempt(tripId);
+
+      const activeMeta = (itineraries ?? []).find((item) => item.status === "ACTIVE");
+      if (activeMeta) {
+        const itineraryDetail = await getItineraryDetail(tripId, activeMeta.itinerary_id);
+        syncItineraryFromDetail(itineraryDetail, detail, detail.members, targetUserId);
+        setScreen("trip");
+        return;
+      }
+
+      const draftMeta = (itineraries ?? []).find((item) => item.status === "DRAFT");
+      if (draftMeta) {
+        const itineraryDetail = await getItineraryDetail(tripId, draftMeta.itinerary_id);
+        syncItineraryFromDetail(itineraryDetail, detail, detail.members, targetUserId);
+        setScreen("itineraryResult");
+        return;
+      }
+
+      const runningJob = (jobs ?? []).find(
+        (job) => job.status === "PENDING" || job.status === "RUNNING",
+      );
+      if (runningJob) {
+        setActiveJobStatus(runningJob);
+        void resumeJobPolling(detail, detail, runningJob.job_id, targetUserId);
+        return;
+      }
+
+      const failedJob = (jobs ?? [])[0];
+      if (failedJob?.status === "FAILED") {
+        setActiveJobStatus(failedJob);
+        void resumeJobPolling(detail, detail, failedJob.job_id, targetUserId);
+        return;
+      }
+
+      setActiveItinerary(null);
+      setScreen("waiting");
+    },
+    [currentUser?.id, resumeJobPolling, syncItineraryFromDetail, markGenerationAttempt],
+  );
+
+  const bootstrapSession = useCallback(
+    async (loginResult) => {
+      const user = loginResult?.user ?? null;
+      setCurrentUser(user);
+      setScreenError(null);
+
+      const [prefProfile, invitations, myTrips] = await Promise.all([
+        getMyPreferenceProfile(),
+        getMyInvitations(),
+        getMyTrips(),
+      ]);
+
+      setPreferenceProfile(prefProfile);
+      setPendingInvitations(invitations ?? []);
+      setTrips(myTrips ?? []);
+
+      const progress = preferenceProgress(prefProfile);
+      setQuizSelections(progress.selections);
+      if (!progress.complete) {
+        setQuizStep(progress.firstMissingStep);
+        setQuizReturnTarget("survey");
+        setScreen(loginResult?.is_new_user ? "welcome" : "quiz");
+        return;
+      }
+
+      if ((invitations ?? []).length > 0) {
+        setScreen("inviteReceived");
+        return;
+      }
+
+      if ((myTrips ?? []).length > 0) {
+        const preferredTrip =
+          myTrips.find((item) => item.status === "CONFIRMED" || item.status === "PLANNING") ??
+          myTrips[0];
+        await loadTripWorkspace(preferredTrip.trip_id, user);
+        return;
+      }
+
+      setScreen("detailIntro");
+    },
+    [loadTripWorkspace],
+  );
+
+  useEffect(() => {
+    if (initialScreen !== "splash") return undefined;
+    const transitionTimer = window.setTimeout(() => setScreen((current) => (current === "splash" ? "transition" : current)), SPLASH_DURATION);
+    const loginTimer = window.setTimeout(() => {
+      setSplashComplete(true);
+      setScreen((current) => (current === "transition" || current === "splash" ? "login" : current));
+    }, SPLASH_DURATION + TRANSITION_DURATION);
+    return () => {
+      window.clearTimeout(transitionTimer);
+      window.clearTimeout(loginTimer);
+    };
+  }, [initialScreen]);
+
+  useEffect(() => {
+    const unsubscribe = subscribeAuthState(async (firebaseUser) => {
+      if (!firebaseUser) {
+        setAuthReady(true);
+        return;
+      }
+      if (loginHandledRef.current) {
+        setAuthReady(true);
+        return;
+      }
+      try {
+        const idToken = await firebaseUser.getIdToken();
+        const loginResult = await loginWithGoogle(idToken);
+        await bootstrapSession(loginResult);
+      } catch (error) {
+        setScreenError(error instanceof Error ? error.message : "로그인 세션 복원에 실패했습니다.");
+        setScreen("login");
+      } finally {
+        setAuthReady(true);
+      }
+    });
+    return unsubscribe;
+  }, [bootstrapSession]);
+
+  const handleGoogleLogin = async () => {
+    setScreenError(null);
+    setIsSubmitting(true);
+    loginHandledRef.current = true;
+    try {
+      const { idToken } = await signInWithGoogle();
+      const loginResult = await loginWithGoogle(idToken);
+      await bootstrapSession(loginResult);
+    } catch (error) {
+      setScreenError(error instanceof Error ? error.message : "Google 로그인에 실패했습니다.");
+    } finally {
+      setIsSubmitting(false);
+      loginHandledRef.current = false;
+    }
+  };
+
+  const handleQuizNext = async () => {
+    if (quizStep < quizQuestions.length - 1) {
+      setQuizStep(quizStep + 1);
+      return;
+    }
+
+    setScreenError(null);
+    setIsSubmitting(true);
+    try {
+      const answers = buildPreferenceAnswers(quizSelections, quizQuestions);
+      const progress = preferenceProgress({ profile_data: { answers } });
+      if (!progress.complete) {
+        setQuizStep(progress.firstMissingStep);
+        throw new Error("모든 질문에서 마음에 드는 사진을 하나 이상 골라 주세요.");
+      }
+      const savedProfile = await saveMyPreferenceProfile(answers, "v1.0");
+      setPreferenceProfile(savedProfile);
+
+      if (quizReturnTarget === "trip" && activeTrip && activeItinerary) {
+        setScreen("trip");
+        return;
+      }
+      if (quizReturnTarget === "waiting" && activeTrip) {
+        await loadTripWorkspace(activeTrip.trip_id);
+        return;
+      }
+      if (pendingInvitations.length > 0) {
+        setScreen("inviteReceived");
+        return;
+      }
+      setScreen("detailIntro");
+    } catch (error) {
+      setScreenError(error instanceof Error ? error.message : "취향 저장에 실패했습니다.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleUpdateProfilePhoto = async (photo) => {
+    if (!currentUser?.id) throw new Error("로그인 상태를 확인한 뒤 다시 시도해 주세요.");
+    const updatedUser = await updateMyProfile({
+      nickname: getDisplayName(currentUser),
+      profileImageUrl: photo,
+    });
+    setCurrentUser((current) => current?.id === updatedUser.id ? updatedUser : current);
+    return updatedUser;
+  };
+
+  const handleCreateTrip = async () => {
+    if (!tripDates?.start || !tripDates?.end) {
+      setScreen("calendar");
+      return;
+    }
+
+    setScreenError(null);
+    setIsSubmitting(true);
+    try {
+      const created = await createTrip({
+        title: "도쿄 여행",
+        destination: "도쿄",
+        startDate: formatLocalDate(tripDates.start),
+        endDate: formatLocalDate(tripDates.end),
+        budget: budgetLabelToAmount(tripConditions.budget),
+        currency: "KRW",
+      });
+
+      const [detail, myTrips] = await Promise.all([
+        getTripDetail(created.trip_id),
+        getMyTrips(),
+      ]);
+      setActiveTrip(detail);
+      setTripDetail(detail);
+      setSentInvitations([]);
+      setTrips(myTrips ?? []);
+      setInviteReturnTarget("waiting");
+      setScreen("invite");
+    } catch (error) {
+      setScreenError(error instanceof Error ? error.message : "여행을 생성하지 못했습니다.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSendInvitations = async (emails) => {
+    if (!activeTrip?.trip_id) return;
+
+    if (emails.length === 0) {
+      setScreenError(null);
+      setScreen(inviteReturnTarget === "trip" ? "trip" : "waiting");
+      return;
+    }
+
+    setScreenError(null);
+    setIsSubmitting(true);
+    try {
+      const results = await Promise.allSettled(
+        emails.map((inviteeEmail) => createInvitation(activeTrip.trip_id, { inviteeEmail })),
+      );
+      const failed = results.filter((result) => result.status === "rejected");
+      const sent = await getSentInvitations(activeTrip.trip_id);
+      setSentInvitations(sent ?? []);
+
+      if (failed.length === emails.length) {
+        const firstReason = failed[0]?.reason;
+        setScreenError(firstReason instanceof Error ? firstReason.message : "초대 발송에 실패했습니다.");
+        return;
+      }
+
+      if (failed.length > 0) {
+        const firstReason = failed[0]?.reason;
+        setScreenError(
+          `일부 초대가 실패했습니다: ${firstReason instanceof Error ? firstReason.message : "오류"}`,
+        );
+      }
+      setScreen(inviteReturnTarget === "trip" ? "trip" : "waiting");
+    } catch (error) {
+      setScreenError(error instanceof Error ? error.message : "초대 발송 중 오류가 발생했습니다.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleAcceptInvitation = async () => {
+    const invitation = pendingInvitations[0];
+    if (!invitation) return;
+
+    setScreenError(null);
+    setIsSubmitting(true);
+    try {
+      await acceptInvitation(invitation.invitation_id);
+      const remaining = pendingInvitations.slice(1);
+      setPendingInvitations(remaining);
+      const myTrips = await getMyTrips();
+      setTrips(myTrips ?? []);
+      await loadTripWorkspace(invitation.trip_id);
+    } catch (error) {
+      setScreenError(error instanceof Error ? error.message : "초대를 수락하지 못했습니다.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleRejectInvitation = async () => {
+    const invitation = pendingInvitations[0];
+    if (!invitation) return;
+
+    setScreenError(null);
+    setIsSubmitting(true);
+    try {
+      await rejectInvitation(invitation.invitation_id);
+      const remaining = pendingInvitations.slice(1);
+      setPendingInvitations(remaining);
+      if (remaining.length > 0) {
+        return;
+      }
+      if (trips.length > 0) {
+        const nextTrip = trips[0];
+        await loadTripWorkspace(nextTrip.trip_id);
+      } else {
+        setScreen("detailIntro");
+      }
+    } catch (error) {
+      setScreenError(error instanceof Error ? error.message : "초대를 거절하지 못했습니다.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const startAiGeneration = useCallback(async () => {
+    if (!activeTrip?.trip_id) return;
+    if (generationStartRef.current && !generationStartRef.current.signal.aborted) return;
+
+    clearAbortController();
+    const controller = new AbortController();
+    generationAbortRef.current = controller;
+    generationStartRef.current = controller;
+    markGenerationAttempt(activeTrip.trip_id);
+
+    setItineraryError(null);
+    setGenerationDone(false);
+    setActiveJobStatus({ status: "PENDING", progress_percent: 0 });
+    setScreen("aiScheduleLoading");
+
+    try {
+      const detail = await startAndPollItineraryGeneration(
+        activeTrip.trip_id,
+        {
+          destination: "일본",
+          include_budget_optimization: true,
+          conditions: {
+            companion: tripConditions.companion,
+            transport: tripConditions.transport,
+            budget: tripConditions.budget,
+            tempo: tripConditions.tempo,
+          },
+        },
+        {
+          userId: currentUser?.id,
+          signal: controller.signal,
+          onStatusChange: (status) => setActiveJobStatus(status),
+        },
+      );
+      syncItineraryFromDetail(detail, activeTrip, tripDetail?.members ?? [], currentUser?.id);
+      setGenerationDone(true);
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+      if (error?.code === "PREFERENCE_REQUIRED") {
+        setQuizSelections(error.details?.selections ?? {});
+        setQuizStep(error.details?.firstMissingStep ?? 0);
+        setQuizReturnTarget("waiting");
+        setScreenError(error.message);
+        setScreen("quiz");
+        return;
+      }
+      setItineraryError(error instanceof Error ? error.message : "일정을 생성하지 못했습니다.");
+    } finally {
+      if (generationStartRef.current === controller) generationStartRef.current = null;
+    }
+  }, [activeTrip, tripConditions, tripDetail?.members, currentUser?.id, syncItineraryFromDetail, markGenerationAttempt]);
+
+  // CompanionWaitingScreen 폴링
+  useEffect(() => {
+    if (screen !== "waiting" || !activeTrip?.trip_id) return undefined;
+
+    let cancelled = false;
+    const pollWaitingState = async () => {
+      try {
+        const [detail, sent, jobs, itineraries] = await Promise.all([
+          getTripDetail(activeTrip.trip_id),
+          getSentInvitations(activeTrip.trip_id),
+          getGenerationJobs(activeTrip.trip_id),
+          getItineraries(activeTrip.trip_id),
+        ]);
+        if (cancelled) return;
+
+        setActiveTrip(detail);
+        setTripDetail(detail);
+        setSentInvitations(sent ?? []);
+        if ((jobs ?? []).length > 0) markGenerationAttempt(activeTrip.trip_id);
+
+        const activeMeta = (itineraries ?? []).find((item) => item.status === "ACTIVE");
+        if (activeMeta) {
+          const itineraryDetail = await getItineraryDetail(activeTrip.trip_id, activeMeta.itinerary_id);
+          if (!cancelled) {
+            syncItineraryFromDetail(itineraryDetail, detail, detail.members, currentUser?.id);
+            setScreen("trip");
+          }
+          return;
+        }
+
+        const draftMeta = (itineraries ?? []).find((item) => item.status === "DRAFT");
+        if (draftMeta) {
+          const itineraryDetail = await getItineraryDetail(activeTrip.trip_id, draftMeta.itinerary_id);
+          if (!cancelled) {
+            syncItineraryFromDetail(itineraryDetail, detail, detail.members, currentUser?.id);
+            setScreen("itineraryResult");
+          }
+          return;
+        }
+
+        const runningJob = (jobs ?? []).find(
+          (job) => job.status === "PENDING" || job.status === "RUNNING",
+        );
+        if (runningJob) {
+          setActiveJobStatus(runningJob);
+          void resumeJobPolling(detail, detail, runningJob.job_id, currentUser?.id);
+        }
+      } catch {
+        // 일시적 네트워크 오류는 다음 폴링 주기에 재시도
+      }
+    };
+
+    const timer = window.setInterval(pollWaitingState, 3000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [screen, activeTrip?.trip_id, currentUser?.id, resumeJobPolling, syncItineraryFromDetail, markGenerationAttempt]);
+
+  const reloadActiveItinerary = useCallback(async () => {
+    const itineraryId = activeItinerary?.itineraryId;
+    if (!activeTrip?.trip_id || !itineraryId) return;
+    const detail = await getItineraryDetail(activeTrip.trip_id, itineraryId);
+    syncItineraryFromDetail(detail, activeTrip, tripDetail?.members ?? [], currentUser?.id);
+  }, [activeTrip, activeItinerary, tripDetail?.members, currentUser?.id, syncItineraryFromDetail]);
+
+  const handleAddItineraryItem = async (day, newEvent) => {
+    if (!activeTrip?.trip_id || !activeItinerary?.itineraryId || !day?.id) return;
+    await addItineraryItem(activeTrip.trip_id, activeItinerary.itineraryId, day.id, {
+      place_id: newEvent.placeId ?? null,
+      title: newEvent.title,
+      start_time: newEvent.time,
+      end_time: newEvent.endTime,
+      display_order: (day.schedule?.length ?? 0) + 1,
+      mode: newEvent.type ?? "common",
+    });
+    await reloadActiveItinerary();
+  };
+
+  const handleUpdateItineraryItem = async (itemId, payload) => {
+    if (!activeTrip?.trip_id) return;
+    await updateItineraryItem(activeTrip.trip_id, itemId, payload);
+    await reloadActiveItinerary();
+  };
+
+  const handleDeleteItineraryItem = async (itemId) => {
+    if (!activeTrip?.trip_id) return;
+    await deleteItineraryItem(activeTrip.trip_id, itemId);
+    await reloadActiveItinerary();
+  };
+
+  const handleActivateItinerary = async () => {
+    if (!activeTrip?.trip_id || !activeItinerary?.itineraryId) return;
+    setScreenError(null);
+    setIsSubmitting(true);
+    try {
+      await activateItinerary(activeTrip.trip_id, activeItinerary.itineraryId);
+      await reloadActiveItinerary();
+      const myTrips = await getMyTrips();
+      setTrips(myTrips ?? []);
+      setScreen("trip");
+    } catch (error) {
+      setScreenError(error instanceof Error ? error.message : "일정을 확정하지 못했습니다.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    clearAbortController();
+    await signOutFirebase();
+    setCurrentUser(null);
+    setPreferenceProfile(null);
+    setPendingInvitations([]);
+    setTrips([]);
+    setActiveTrip(null);
+    setTripDetail(null);
+    setSentInvitations([]);
+    setActiveItinerary(null);
+    setQuizSelections({});
+    setQuizStep(0);
+    setScreenError(null);
+    setScreen("login");
   };
 
   if (screen === "splash") return <ScreenFrame><SplashScreen /></ScreenFrame>;
   if (screen === "transition") return <ScreenFrame><LogoTransitionScreen /></ScreenFrame>;
-  if (screen === "login") return <ScreenFrame><LoginScreen onContinue={() => setScreen("welcome")} /></ScreenFrame>;
+  if (screen === "login") {
+    const firebaseWarning = !isFirebaseConfigured
+      ? ".env 파일에 Firebase 웹 설정(VITE_FIREBASE_API_KEY 등)을 입력해 주세요."
+      : null;
+    return (
+      <ScreenFrame>
+        <LoginScreen
+          onContinue={handleGoogleLogin}
+          isLoading={isSubmitting || (!authReady && !splashComplete)}
+          errorMessage={screenError || firebaseWarning}
+        />
+      </ScreenFrame>
+    );
+  }
   if (screen === "welcome") return <ScreenFrame><WelcomeScreen displayName={displayName} onNext={() => setScreen("intro")} /></ScreenFrame>;
   if (screen === "intro") return <ScreenFrame><IntroScreen key={`intro-${intro}`} index={intro} onNext={() => intro < 2 ? setIntro(intro + 1) : setScreen("quiz")} /></ScreenFrame>;
   if (screen === "loading") return <ScreenFrame><LoadingScreen /></ScreenFrame>;
-  if (screen === "quiz") return <ScreenFrame><QuizScreen key={`quiz-${quizStep}`} step={quizStep} selected={quizSelections[quizStep]} onSelect={(value) => setQuizSelections((current) => {
-    const selectedOptions = current[quizStep] ?? [];
-    return {
-      ...current,
-      [quizStep]: selectedOptions.includes(value)
-        ? selectedOptions.filter((option) => option !== value)
-        : [...selectedOptions, value],
+  if (screen === "quiz") {
+    const handleBackFromQuiz = () => {
+      if (quizStep > 0) {
+        setQuizStep((current) => Math.max(0, current - 1));
+        return;
+      }
+      if (quizReturnTarget === "trip" && activeTrip && activeItinerary) {
+        setScreen("trip");
+      } else {
+        void handleLogout();
+      }
     };
-  })} onLogin={() => { setQuizStep(0); setScreen("login"); }} onPrevious={() => setQuizStep((current) => Math.max(0, current - 1))} onNext={() => quizStep < quizQuestions.length - 1 ? setQuizStep(quizStep + 1) : setScreen("detailIntro")} /></ScreenFrame>;
+
+    return (
+      <ScreenFrame>
+        <QuizScreen
+          key={`quiz-${quizStep}`}
+          step={quizStep}
+          selected={quizSelections[quizStep]}
+          onSelect={(value) => {
+            setScreenError(null);
+            setQuizSelections((current) => {
+              const selectedOptions = current[quizStep] ?? [];
+              return {
+                ...current,
+                [quizStep]: selectedOptions.includes(value)
+                  ? selectedOptions.filter((option) => option !== value)
+                  : [...selectedOptions, value],
+              };
+            });
+          }}
+          onBackAction={handleBackFromQuiz}
+          backLabel={quizStep === 0 ? (quizReturnTarget === "trip" ? "돌아가기" : "로그아웃") : "이전으로"}
+          onNext={handleQuizNext}
+          isSaving={isSubmitting}
+          errorMessage={screenError}
+        />
+      </ScreenFrame>
+    );
+  }
   if (screen === "detailIntro") return <ScreenFrame><DetailIntroScreen onNext={() => setScreen("calendar")} /></ScreenFrame>;
   if (screen === "calendar") return <ScreenFrame><CalendarScreen onNext={(start, end) => { setTripDates({ start, end }); setScreen("calendarConfirm"); }} /></ScreenFrame>;
   if (screen === "calendarConfirm") return <ScreenFrame><CalendarConfirmScreen dates={tripDates} onEdit={() => setScreen("calendar")} onNext={() => setScreen("companion")} /></ScreenFrame>;
-  if (screen === "companion") return <ScreenFrame><ChoiceScreen type="companion" onNext={() => setScreen("transport")} /></ScreenFrame>;
-  if (screen === "transport") return <ScreenFrame><ChoiceScreen type="transport" onNext={() => setScreen("budget")} /></ScreenFrame>;
-  if (screen === "budget") return <ScreenFrame><BudgetScreen onNext={() => setScreen("tempo")} /></ScreenFrame>;
-  if (screen === "tempo") return <ScreenFrame><TempoScreen onNext={() => setScreen("complete")} /></ScreenFrame>;
-  if (screen === "complete") return <ScreenFrame><CompleteScreen displayName={displayName} onRetry={() => { setQuizStep(0); setScreen("quiz"); }} onCreate={() => setScreen("invite")} /></ScreenFrame>;
-  if (screen === "invite") return <ScreenFrame><InviteScreen onSend={(emails) => { setInvitedEmails(emails); setDemoCompletedCount(0); setScreen("inviteSent"); }} /></ScreenFrame>;
-  if (screen === "waiting") return <ScreenFrame><CompanionWaitingScreen participants={waitingParticipants} onAllComplete={startAiGeneration} /></ScreenFrame>;
-  if (screen === "aiScheduleLoading") return <ScreenFrame><AiScheduleLoadingScreen onComplete={() => { if (generatedItinerary || itineraryError) setScreen("itineraryResult"); }} /></ScreenFrame>;
-  if (screen === "itineraryResult") return <ScreenFrame>{itineraryError
-    ? <LoadingScreen message={itineraryError} />
-    : <ItineraryResultScreen dates={tripDates} participantCount={waitingParticipants.length} itinerary={generatedItinerary} />}</ScreenFrame>;
-  if (screen === "inviteSent") return <ScreenFrame><InviteSentScreen displayName={displayName} dates={tripDates} onDecline={() => setScreen("invite")} onAccept={() => setScreen("waiting")} /></ScreenFrame>;
-  return <ScreenFrame><CompleteScreen displayName={displayName} onRetry={() => setScreen("quiz")} onCreate={() => setScreen("loading")} /></ScreenFrame>;
+  if (screen === "companion") {
+    return (
+      <ScreenFrame>
+        <ChoiceScreen
+          type="companion"
+          initialValue={tripConditions.companion}
+          onNext={(companion) => {
+            setTripConditions((prev) => ({ ...prev, companion }));
+            setScreen("transport");
+          }}
+        />
+      </ScreenFrame>
+    );
+  }
+  if (screen === "transport") {
+    return (
+      <ScreenFrame>
+        <ChoiceScreen
+          type="transport"
+          initialValue={tripConditions.transport}
+          onNext={(transport) => {
+            setTripConditions((prev) => ({ ...prev, transport }));
+            setScreen("budget");
+          }}
+        />
+      </ScreenFrame>
+    );
+  }
+  if (screen === "budget") {
+    return (
+      <ScreenFrame>
+        <BudgetScreen
+          initialValue={tripConditions.budget}
+          onNext={(budget) => {
+            setTripConditions((prev) => ({ ...prev, budget }));
+            setScreen("tempo");
+          }}
+        />
+      </ScreenFrame>
+    );
+  }
+  if (screen === "tempo") {
+    return (
+      <ScreenFrame>
+        <TempoScreen
+          initialValue={tripConditions.tempo}
+          onNext={(tempo) => {
+            setTripConditions((prev) => ({ ...prev, tempo }));
+            setScreen("complete");
+          }}
+        />
+      </ScreenFrame>
+    );
+  }
+  if (screen === "complete") {
+    return (
+      <ScreenFrame>
+        <CompleteScreen
+          displayName={displayName}
+          onRetry={() => {
+            setQuizStep(0);
+            setQuizReturnTarget("survey");
+            setScreen("quiz");
+          }}
+          onCreate={handleCreateTrip}
+          isCreating={isSubmitting}
+          errorMessage={screenError}
+        />
+      </ScreenFrame>
+    );
+  }
+  if (screen === "invite") {
+    return (
+      <ScreenFrame>
+        <InviteScreen
+          onSend={handleSendInvitations}
+          onBack={inviteReturnTarget === "trip" ? () => setScreen("trip") : inviteReturnTarget === "waiting" ? () => setScreen("waiting") : null}
+          isSending={isSubmitting}
+          errorMessage={screenError}
+        />
+      </ScreenFrame>
+    );
+  }
+  if (screen === "inviteReceived") {
+    return (
+      <ScreenFrame>
+        <InviteSentScreen
+          invitation={pendingInvitations[0]}
+          displayName={displayName}
+          dates={effectiveDates}
+          onDecline={handleRejectInvitation}
+          onAccept={handleAcceptInvitation}
+          isProcessing={isSubmitting}
+          errorMessage={screenError}
+        />
+      </ScreenFrame>
+    );
+  }
+  if (screen === "waiting") {
+    const readiness = generationReadiness({ trip: tripDetail, profile: preferenceProfile, invitations: sentInvitations, userId: currentUser?.id });
+    return (
+      <ScreenFrame>
+        <CompanionWaitingScreen
+          participants={waitingParticipants}
+          onAllComplete={startAiGeneration}
+          canGenerateNow={readiness.ready}
+          autoStart={!attemptedGenerationTrips.has(activeTrip?.trip_id)}
+          onGenerateNow={startAiGeneration}
+          onAddInvite={() => {
+            setInviteReturnTarget("waiting");
+            setScreen("invite");
+          }}
+        />
+      </ScreenFrame>
+    );
+  }
+  if (screen === "aiScheduleLoading") {
+    return (
+      <ScreenFrame>
+        <AiScheduleLoadingScreen
+          jobStatus={activeJobStatus}
+          isCompleted={generationDone}
+          errorMessage={itineraryError}
+          onRetry={startAiGeneration}
+          onBack={() => {
+            setItineraryError(null);
+            setScreen("waiting");
+          }}
+          onComplete={() => {
+            if (activeItinerary) setScreen("itineraryResult");
+          }}
+        />
+      </ScreenFrame>
+    );
+  }
+  if (screen === "itineraryResult") {
+    return (
+      <ScreenFrame>
+        <ItineraryResultScreen
+          dates={effectiveDates}
+          participantCount={Math.max(1, tripDetail?.members?.length ?? 1)}
+          itinerary={activeItinerary}
+          onDaysChange={(updater) => {
+            setActiveItinerary((current) => {
+              if (!current) return current;
+              const nextDays = typeof updater === "function" ? updater(current.days) : updater;
+              return { ...current, days: nextDays };
+            });
+          }}
+          onAddItem={handleAddItineraryItem}
+          onUpdateItem={handleUpdateItineraryItem}
+          onDeleteItem={handleDeleteItineraryItem}
+          onSearchPlaces={searchPlaces}
+          onStart={handleActivateItinerary}
+          onRegenerate={startAiGeneration}
+          isActivating={isSubmitting}
+          errorMessage={screenError}
+        />
+      </ScreenFrame>
+    );
+  }
+  if (screen === "trip") {
+    return <MainApp
+      key={activeTrip?.trip_id ?? "no-trip"}
+      source="remote"
+      serverTrip={activeTrip}
+      itinerary={activeItinerary?.sourceDetail ?? activeItinerary}
+      participants={tripDetail?.members ?? []}
+      user={currentUser}
+      dates={effectiveDates}
+      travelDetails={tripConditions}
+      profileName={displayName}
+      profilePhoto={currentUser?.profile_image_url}
+      onUpdateProfilePhoto={handleUpdateProfilePhoto}
+      preferenceTitle={preferenceTitle}
+      preferenceTags={preferenceTags}
+      serverTrips={trips}
+      pendingInvitationsCount={pendingInvitations.length}
+      onOpenInvitations={() => setScreen("inviteReceived")}
+      onCreateTrip={() => { clearAbortController(); setActiveTrip(null); setTripDetail(null); setActiveItinerary(null); setTripDates(null); setScreen("detailIntro"); }}
+      onSelectTrip={loadTripWorkspace}
+      onLogout={handleLogout}
+      onRetake={() => { setQuizStep(0); setQuizReturnTarget("trip"); setScreen("quiz"); }}
+      onInvite={() => { setInviteReturnTarget("trip"); setScreen("invite"); }}
+    />;
+  }
+  return <ScreenFrame><LoadingScreen message="화면을 불러오고 있어요" /></ScreenFrame>;
 }
 
-export default App;
+function DemoPreferenceQuiz({ profile, onBack, onComplete }) {
+  const [step,setStep]=useState(0);
+  const [selections,setSelections]=useState(profile.quizSelections ?? {});
+  const finish=()=>{
+    const tags=[...new Set(Object.entries(selections).flatMap(([index,selected])=>selected.map(option=>quizQuestions[Number(index)][1][option])))].slice(0,3);
+    onComplete({quizSelections:selections,tags,preferenceTitle:tags.length ? tags.slice(0,2).join(" · ")+" 취향의 여행자":"나만의 여행 스타일을 찾는 여행자"});
+  };
+  return <ScreenFrame><QuizScreen step={step} selected={selections[step]} onSelect={option=>setSelections(current=>({...current,[step]:(current[step] ?? []).includes(option) ? current[step].filter(x=>x!==option):[...(current[step] ?? []),option]}))} onBackAction={step>0 ? ()=>setStep(current=>current-1):onBack} backLabel={step>0 ? "이전 질문":"마이페이지로"} onNext={()=>step<8 ? setStep(step+1):finish()} /></ScreenFrame>;
+}
+
+export default function App(props) {
+  const screen=new URLSearchParams(window.location.search).get("screen");
+  if(screen==="trip" || (!isFirebaseConfigured && !screen)) return <MainApp renderRetake={handlers=><DemoPreferenceQuiz {...handlers}/>} />;
+  return <OnboardingApp {...props} initialScreen={screen==="login" ? "login":"splash"}/>;
+}

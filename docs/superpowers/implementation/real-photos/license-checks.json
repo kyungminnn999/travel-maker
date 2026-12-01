@@ -1,0 +1,326 @@
+[
+  {
+    "category": "mountain",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%ED%9B%84%EC%A7%80%EC%82%B0-%EC%9D%BC%EB%B3%B8-N4DbvTUDikw",
+    "image": "https://images.unsplash.com/photo-1526481280693-3bfa7568e0f3",
+    "hasFreeLicense": true,
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2018년 5월 16일",
+    "sourceMatches": true
+  },
+  {
+    "category": "camping",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%93%A4%ED%8C%90-%ED%95%9C%EA%B0%80%EC%9A%B4%EB%8D%B0%EC%97%90-%EC%95%89%EC%95%84-%EC%9E%88%EB%8A%94-%ED%8C%8C%EB%9E%80-%EC%B2%9C%EB%A7%89-f22xpjZ6AGw",
+    "image": "https://images.unsplash.com/photo-1704690878987-4d3bd88368f2",
+    "hasFreeLicense": true,
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2024년 1월 8일",
+    "sourceMatches": true
+  },
+  {
+    "category": "beach",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EC%82%AC%EB%9E%8C%EB%93%A4%EC%9D%B4-%EA%B1%B7%EB%8A%94-%ED%95%B4%EB%B3%80-UHgogyYReFM",
+    "image": "https://images.unsplash.com/photo-1664888882993-5bc4b906db5e",
+    "hasFreeLicense": true,
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2022년 10월 4일",
+    "sourceMatches": true
+  },
+  {
+    "category": "city",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%ED%9A%A1%EB%8B%A8-%EA%B1%B0%EB%A6%AC-%EC%82%AC%EC%A7%84-%EC%A4%91%EA%B0%84%EC%97%90-%ED%9D%B0%EC%83%89%EA%B3%BC-%EB%B9%A8%EA%B0%84%EC%83%89-%EB%B2%84%EC%8A%A4-NiyRORf8d8I",
+    "image": "https://images.unsplash.com/photo-1549693578-d683be217e58",
+    "hasFreeLicense": true,
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2019년 2월 9일",
+    "sourceMatches": true
+  },
+  {
+    "category": "landmark",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EA%B1%B4%EB%AC%BC-%EC%82%AC%EC%9D%B4-%ED%83%80%EC%9B%8C%EC%9D%98-%EA%B1%B4%EC%B6%95-%EC%82%AC%EC%A7%84-7H77FWkK_x4",
+    "image": "https://images.unsplash.com/photo-1536098561742-ca998e48cbcc",
+    "hasFreeLicense": true,
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2018년 9월 5일",
+    "sourceMatches": true
+  },
+  {
+    "category": "heritage",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EC%88%98%EC%97%AD-%EA%B7%BC%EC%B2%98%EC%9D%98-%EB%B6%89%EC%9D%80-%EC%82%AC%EC%9B%90-VCM99u6HltA",
+    "image": "https://images.unsplash.com/photo-1558870832-c8db4b5b47d1",
+    "hasFreeLicense": true,
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2019년 5월 26일",
+    "sourceMatches": true
+  },
+  {
+    "category": "nature",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%B0%94%EC%9C%84-%EC%9C%84%EC%97%90-%EC%9D%B4%EB%81%BC%EA%B0%80-%EC%9E%90%EB%9D%BC%EB%8A%94-%EC%88%B2%EC%86%8D%EC%9D%98-%EA%B8%B8-CiVAbdHjCeg",
+    "image": "https://images.unsplash.com/photo-1715157163576-33517243a95f",
+    "hasFreeLicense": true,
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2024년 5월 8일",
+    "sourceMatches": true
+  },
+  {
+    "category": "island",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%AC%BC%EC%97%90-%EC%95%89%EC%95%84%EC%9E%88%EB%8A%94-%EB%B3%B4%ED%8A%B8-%EA%B7%B8%EB%A3%B9-uvNQOFjqjns",
+    "image": "https://images.unsplash.com/photo-1645610115316-dc38e31a1e9b",
+    "hasFreeLicense": true,
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2022년 2월 23일",
+    "sourceMatches": true
+  },
+  {
+    "category": "exhibition",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EA%B7%B8%EB%A6%BC-%EC%95%9E%EC%97%90-%EC%84%9C-%EC%9E%88%EB%8A%94-%EA%B2%80%EC%9D%80-%EC%BD%94%ED%8A%B8%EB%A5%BC-%EC%9E%85%EC%9D%80-%EC%97%AC%EC%9E%90-1xp5VxvyKL0",
+    "image": "https://images.unsplash.com/photo-1606819717115-9159c900370b",
+    "hasFreeLicense": true,
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2020년 12월 1일",
+    "sourceMatches": true
+  },
+  {
+    "category": "trekking",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EC%88%B2-%EC%86%8D%EC%9D%84-%ED%95%98%EC%9D%B4%ED%82%B9%ED%95%98%EB%8A%94-%ED%95%9C-%EB%AC%B4%EB%A6%AC%EC%9D%98-%EC%82%AC%EB%9E%8C%EB%93%A4-MdSgc0p_EDk",
+    "image": "https://images.unsplash.com/photo-1704690877832-aaeaec2571ec",
+    "hasFreeLicense": true,
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2024년 1월 8일",
+    "sourceMatches": true
+  },
+  {
+    "category": "location",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EC%82%AC%EC%9B%90%EC%9D%84-%EB%A7%88%EC%A3%BC%EB%B3%B4%EA%B3%A0-%EC%9E%88%EB%8A%94-%EB%8F%84%EC%8B%9C-%ED%92%8D%EA%B2%BD-IXFASgZbWLE",
+    "image": "https://images.unsplash.com/photo-1571755119593-5d9f0f79dc0e",
+    "hasFreeLicense": true,
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2019년 10월 22일",
+    "sourceMatches": true
+  },
+  {
+    "category": "night-view",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EA%B1%B4%EB%AC%BC-%EA%BC%AD%EB%8C%80%EA%B8%B0%EC%97%90%EC%84%9C-%EB%B0%94%EB%9D%BC%EB%B3%B8-%EB%B0%A4%EC%9D%98-%EB%8F%84%EC%8B%9C-%EB%AA%A8%EC%8A%B5-oDxB4vkZdqo",
+    "image": "https://images.unsplash.com/photo-1682985942242-31413035c2db",
+    "hasFreeLicense": true,
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2023년 5월 2일",
+    "sourceMatches": true
+  },
+  {
+    "category": "local-food",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EA%B3%A0%EA%B8%B0%EC%99%80-%EC%95%BC%EC%B1%84%EB%A5%BC-%EA%B3%81%EB%93%A4%EC%9D%B8-%EC%88%98%ED%94%84-%ED%95%9C-%EA%B7%B8%EB%A6%87-vPMQl71yFDI",
+    "image": "https://images.unsplash.com/photo-1635379511574-bc167ca085c8",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2021년 10월 28일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "fine-dining",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EC%85%B0%ED%94%84%EA%B0%80-%ED%94%8C%EB%A0%88%EC%9D%B4%ED%8A%B8%EC%97%90-%EB%8B%B4%EA%B8%B4-%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%81%AC-%EC%9C%84%EC%97%90-%EC%86%8C%EC%8A%A4%EB%A5%BC-%EB%B6%93%EA%B3%A0-%EC%9E%88%EB%8B%A4-MaWMfm-HCqQ",
+    "image": "https://images.unsplash.com/photo-1663530761401-15eefb544889",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2022년 9월 19일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "cafe",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%ED%96%87%EC%82%B4-%EA%B0%80%EB%93%9D%ED%95%9C-%EC%B9%B4%ED%8E%98%EC%97%90%EC%84%9C-%EC%B9%B4%EC%9A%B4%ED%84%B0-%EB%92%A4%EC%97%90%EC%84%9C-%EC%9D%BC%ED%95%98%EB%8A%94-%EB%B0%94%EB%A6%AC%EC%8A%A4%ED%83%80-N76Cadq2wQs",
+    "image": "https://images.unsplash.com/photo-1769114474398-a7aef0625ef0",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2026년 1월 23일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "market-food",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EA%B2%80%EC%9D%80-%EA%B8%88%EC%86%8D-%EC%9F%81%EB%B0%98%EC%97%90-%EC%A1%B0%EB%A6%AC-%EB%90%9C-%EC%9D%8C%EC%8B%9D-bG615XU2wI8",
+    "image": "https://images.unsplash.com/photo-1605582763781-dff23d0f5d32",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2020년 11월 17일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "local-pub",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%ED%9D%AC%EB%AF%B8%ED%95%9C-%EC%9D%BC%EC%8B%9D-%EC%9D%B4%EC%9E%90%EC%B9%B4%EC%95%BC-%EB%A0%88%EC%8A%A4%ED%86%A0%EB%9E%91%EC%97%90-%EB%93%A4%EC%96%B4%EA%B0%80%EB%8A%94-%EC%82%AC%EB%9E%8C-LGwZ-kgeJv8",
+    "image": "https://images.unsplash.com/photo-1761393574666-c7b435ef2983",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2025년 10월 25일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "wine-bar",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EC%95%A1%EC%B2%B4%EA%B0%80-%EB%93%A4%EC%96%B4%EC%9E%88%EB%8A%94-%EC%95%88%EA%B2%BD-%EA%B7%B8%EB%A3%B9-qRfjRzzily0",
+    "image": "https://images.unsplash.com/photo-1662738221342-8106801cee08",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2022년 9월 10일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "local-restaurant",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EC%8B%9D%EB%8B%B9-%EC%95%88%EC%9D%98-%ED%85%8C%EC%9D%B4%EB%B8%94%EC%97%90-%EC%95%89%EC%95%84%EC%9E%88%EB%8A%94-%EC%82%AC%EB%9E%8C%EB%93%A4-NVX55qVyEkE",
+    "image": "https://images.unsplash.com/photo-1608060146923-7b8ab13e22bb",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2020년 12월 16일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "night-market",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%B0%A4-%EC%8B%9C%EA%B0%84%EC%97%90-%EA%B1%B0%EB%A6%AC%EB%A5%BC-%EA%B1%B7%EB%8A%94-%EC%82%AC%EB%9E%8C%EB%93%A4-Lfh0wUAJXpA",
+    "image": "https://images.unsplash.com/photo-1617869884925-f8f0a51b2374",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2021년 4월 8일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "campground",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%82%AE%EC%97%90%EB%8A%94-%ED%9D%B0-%EA%B5%AC%EB%A6%84-%EC%95%84%EB%9E%98-%EC%82%B0-%EA%B7%BC%EC%B2%98%EC%97%90-%EC%9E%88%EB%8A%94-%EB%8B%A4%EC%96%91%ED%95%9C-%EC%83%89%EC%83%81%EC%9D%98-%EB%8F%94-%ED%85%90%ED%8A%B8-oT4hTqWoZ6M",
+    "image": "https://images.unsplash.com/photo-1488790881751-9068aa742b9b",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2017년 3월 6일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "hotel",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%B2%A0%EA%B0%9C%EA%B0%80-%EC%9E%88%EB%8A%94-%ED%9D%B0%EC%83%89-%EC%B9%A8%EA%B5%AC-Yrxr3bsPdS0",
+    "image": "https://images.unsplash.com/photo-1618773928121-c32242e63f39",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2021년 4월 19일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "guesthouse",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EC%86%8C%ED%8C%8C%EC%99%80-%EC%BB%A4%ED%94%BC-%ED%85%8C%EC%9D%B4%EB%B8%94%EC%9D%B4-%EB%86%93%EC%9D%B8-%EA%B1%B0%EC%8B%A4-PGCduaeeHUk",
+    "image": "https://images.unsplash.com/photo-1730787056513-66090abd076d",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2024년 11월 5일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "budget-stay",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%B8%94%EB%9E%99-%EB%A9%94%ED%83%88-%EC%9D%B4%EC%B8%B5-%EC%B9%A8%EB%8C%80-WQJvWU_HZFo",
+    "image": "https://images.unsplash.com/photo-1555854877-bab0e564b8d5",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2019년 4월 21일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "local-festival",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%B0%A4%EC%97%90-%EA%B1%B4%EB%AC%BC-%EC%A3%BC%EB%B3%80%EC%97%90-%EC%84%9C-%EC%9E%88%EB%8A%94-%ED%95%9C-%EB%AC%B4%EB%A6%AC%EC%9D%98-%EC%82%AC%EB%9E%8C%EB%93%A4-QjMQsdLxQlI",
+    "image": "https://images.unsplash.com/photo-1690210684306-521cdb9990a9",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2023년 7월 24일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "craft",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%ED%9D%B0%EC%83%89-%EC%9B%90%ED%98%95-%EC%A0%91%EC%8B%9C%EC%97%90-%ED%95%AD%EC%95%84%EB%A6%AC%EB%A5%BC-%EB%A7%8C%EB%93%9C%EB%8A%94-%EC%82%AC%EB%9E%8C-iUbsw_VOkbM",
+    "image": "https://images.unsplash.com/photo-1607556671927-78a6605e290b",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2020년 12월 10일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "extreme-sports",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%B0%94%EC%9C%84%EA%B0%80-%EB%A7%8E%EC%9D%80-%EA%B0%95%EC%9D%84-%EB%9E%98%ED%94%84%ED%8C%85%ED%95%98%EB%8A%94-%EC%82%AC%EB%9E%8C%EB%93%A4-%EA%B8%89%EB%A5%98-9pHSWcLtRdQ",
+    "image": "https://images.unsplash.com/photo-1760904652241-36ad6b4e752f",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2025년 10월 20일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "farm-experience",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%8D%A4%EB%B6%88%EC%97%90%EC%84%9C-%EB%94%B8%EA%B8%B0%EB%A5%BC-%EB%94%B0%EB%8A%94-%EC%82%AC%EB%9E%8C-RDZW273rApY",
+    "image": "https://images.unsplash.com/photo-1734313237433-9b0ecafc2d42",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2024년 12월 16일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "shopping",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%ED%9A%A1%EB%8B%A8%EB%B3%B4%EB%8F%84%EB%A5%BC-%EA%B0%80%EB%A1%9C%EC%A7%88%EB%9F%AC-%EA%B1%B7%EB%8A%94-%ED%95%9C-%EB%AC%B4%EB%A6%AC%EC%9D%98-%EC%82%AC%EB%9E%8C%EB%93%A4-9VgNUH8ju-Y",
+    "image": "https://images.unsplash.com/photo-1560360482-d5588f13d530",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2019년 6월 13일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "performance",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EC%BD%98%EC%84%9C%ED%8A%B8-%EC%82%AC%EC%A7%84-NcdG9mK3PBY",
+    "image": "https://images.unsplash.com/photo-1459749411175-04bf5292ceea",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2016년 4월 4일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "water-play",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%AC%BC%EC%86%8D%EC%97%90%EC%84%9C-%EC%8A%A4%EC%BF%A0%EB%B2%84-%EC%9E%A5%EB%B9%84%EB%A5%BC-%EC%9E%85%EC%9D%80-%EC%82%AC%EB%9E%8C-xsTqMVvStMA",
+    "image": "https://images.unsplash.com/photo-1664922114319-4700c0ef74b1",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2022년 10월 5일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "alley-walk",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%ED%96%87%EC%82%B4%EC%9D%B4-%EC%9D%BC%EB%B3%B8%EC%9D%98-%EA%B1%B0%EB%A6%AC%EB%A5%BC-%EB%B9%84%EC%B6%A5%EB%8B%88%EB%8B%A4-Ycvpzj9YEUc",
+    "image": "https://images.unsplash.com/photo-1740820927617-95264ad9f83f",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2025년 3월 1일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "meditation",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%B0%94%EC%9C%84%EC%99%80-%EA%B1%B4%EB%AC%BC%EC%9D%B4%EC%9E%88%EB%8A%94-%EC%9D%BC%EB%B3%B8-%EC%A0%95%EC%9B%90-OmY2XArLKcs",
+    "image": "https://images.unsplash.com/photo-1672758688257-a110c93de407",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2023년 1월 4일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "hot-spring",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%82%98%EB%AC%B4%EB%A1%9C-%EB%90%9C-%EC%95%BC%EC%99%B8-%EC%98%A8%EC%88%98-%EC%9A%95%EC%A1%B0%EC%99%80-%EC%9A%B8%EC%B0%BD%ED%95%9C-%ED%91%B8%EB%A5%B8-%EC%88%B2%EC%9C%BC%EB%A1%9C-%EB%91%98%EB%9F%AC%EC%8B%B8%EC%97%AC-%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4-yyDKLnY2M6s",
+    "image": "https://images.unsplash.com/photo-1783094724116-ff5f8362a581",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2026년 7월 4일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "animal",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%82%AE%EC%97%90%EB%8A%94-%ED%95%98%EC%96%80-%EB%AA%A8%EB%9E%98%EC%97%90-%EA%B0%88%EC%83%89-%EC%82%AC%EC%8A%B4-9e5hzTjT4iU",
+    "image": "https://images.unsplash.com/photo-1584957076812-00c2c80d1f8b",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2020년 3월 23일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  },
+  {
+    "category": "amusement",
+    "canonical": "https://unsplash.com/ko/%EC%82%AC%EC%A7%84/%EB%8F%84%EC%8B%9C-%ED%92%8D%EA%B2%BD%EC%9D%84-%EB%A7%88%EC%A3%BC%EB%B3%B4%EA%B3%A0-%EC%9E%88%EB%8A%94-%EC%97%AC%EB%9F%AC-%EA%B0%80%EC%A7%80-%EB%B9%9B%EA%B9%94%EC%9D%98-%EA%B4%80%EB%9E%8C%EC%B0%A8-6bOrA63xeHY",
+    "image": "https://images.unsplash.com/photo-1572182237597-2f97e1ad77f9",
+    "licenseLine": "Unsplash 라이선스하에서 무료로 사용 가능",
+    "publishDate": "2019년 10월 27일",
+    "hasFreeLicense": true,
+    "sourceMatches": true
+  }
+]
