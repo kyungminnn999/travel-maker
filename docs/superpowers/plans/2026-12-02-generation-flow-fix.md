@@ -25,6 +25,6 @@
 - [x] Verify S02–S15 in normal order with isolated test records; distinguish actual server and local HTTP-double evidence. Clean test trips and restore photo/device state.
 - [x] Preserve all authorized prior frontend work in a commit; integrate latest origin/main without discarding remote changes.
 - [x] Run one fresh independent final review, fix important findings with regressions, then final checks.
-- [ ] Push feat/main-rebuild, verify remote SHA, report exact live-service limits and branch link.
+- [x] Push feat/main-rebuild, verify remote SHA, report exact live-service limits and branch link. Source commit 474d3d7 matched the remote branch after push; delivery notes are included in a follow-up documentation commit.
 
 Live limitation: actual Firebase entry/quiz guard checked read-only. New real quiz/profile persistence was not performed while the user choice was unanswered; no new real generation success is claimed.
