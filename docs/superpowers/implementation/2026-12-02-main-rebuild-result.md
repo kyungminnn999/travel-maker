@@ -1,5 +1,8 @@
 # 메인 화면 로컬 구현 결과
 
+후속 원인 분석·생성 사전검사·서비스 플로우 결과는 [생성 흐름 수정 보고서](2026-12-02-generation-flow-result.md)에 기록했다. 아래 문서는 당시의 검증 기록이다.
+
+
 2026-12-02 · Asia/Seoul
 
 - 작업 폴더: `travel-maker-main-rebuild/gdg-frontend`

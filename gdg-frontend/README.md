@@ -91,3 +91,10 @@ P1 세 기능의 구현·검증은 `../docs/superpowers/implementation/2026-12-0
 ### 실사 사진
 
 퀴즈36종과 일정 참고 이미지는 `public/assets/photos`의 로컬 WebP를 사용합니다. 원본·촬영자·라이선스는 해당 폴더의 `README.md`와 `credits.json`에 있습니다. 기존 기기 저장본의 quiz PNG 경로도 새 사진으로 표시하며 사용자 사진과 서버 별도 URL은 유지합니다. 검증 캡처는 `../docs/superpowers/implementation/2026-12-02-real-photos-result.md`를 참고합니다.
+
+
+### 일정 생성 전제 조건과 복구
+
+S03의9개 유효 응답, 전원 취향 등록, 초대 수락을 확인한 후 방장이 생성을 시작합니다. 전제 조건은 POST 직전 서버에서 다시 확인합니다. 방장 설문은 계정/여행별 이 기기에 저장하고 복원하며, 예산은 최신 서버 여행을 사용합니다. 자동 시작은 기존 작업을 우선 조회하고 실패 뒤 새 작업을 자동으로 만들지 않습니다. 명시적 재시도와 재생성도 방장이 수행합니다.
+
+현재 API에서 다른 동행자의 실제 퀴즈 답변과 기기 간 설문 설정은 읽을 수 없습니다. 이 한계, picked_by 원인 재현, 모의/실서버 검증의 구분은 `../docs/superpowers/implementation/2026-12-02-generation-flow-result.md`를 참고합니다. 장소 카탈로그의 원본 MIT 고지는 `src/features/main/data/localPlacesData.LICENSE`에 보존합니다.

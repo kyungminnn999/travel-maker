@@ -14,15 +14,17 @@
 - Duplicate starts, cancellation, completed status before detail hydration, and raw upstream stack text must not break UI state.
 - Existing remote changes, local env secrets and test account records must be preserved during commit/push.
 
-### Task1: Diagnose and fix generation preconditions
+### Task 1: Diagnose and fix generation preconditions
 - [x] Trace exact backend request mapper and AI build_profile/schema/hydration functions read-only.
 - [x] Reproduce empty profile unsatisfiability and alternate picked_by validation; show a complete quiz enables a valid common item.
-- [ ] Add failing tests for readiness, fresh preflight zero writes, single-flight start, cancellation and friendly failed-job reporting.
-- [ ] Implement pure generation helpers/client and wire existing API wrapper and UI guards, incomplete-quiz resume, failed-job recovery without auto retry.
-- [ ] Run full suite/lint/build and actual App HTTP-double tests.
+- [x] Add failing tests for readiness, fresh preflight zero writes, single-flight start, cancellation and friendly failed-job reporting.
+- [x] Implement pure generation helpers/client and wire existing API wrapper and UI guards, incomplete-quiz resume, failed-job recovery without auto retry.
+- [x] Run full suite/lint/build and actual App HTTP-double tests.
 
-### Task2: Service flow and delivery
-- [ ] Verify S02–S15 in normal order with isolated test records; distinguish actual server and local HTTP-double evidence. Clean test trips and restore photo/device state.
-- [ ] Preserve all authorized prior frontend work in a commit; integrate latest origin/main without discarding remote changes.
-- [ ] Run one fresh independent final review, fix important findings with regressions, then final checks.
+### Task 2: Service flow and delivery
+- [x] Verify S02–S15 in normal order with isolated test records; distinguish actual server and local HTTP-double evidence. Clean test trips and restore photo/device state.
+- [x] Preserve all authorized prior frontend work in a commit; integrate latest origin/main without discarding remote changes.
+- [x] Run one fresh independent final review, fix important findings with regressions, then final checks.
 - [ ] Push feat/main-rebuild, verify remote SHA, report exact live-service limits and branch link.
+
+Live limitation: actual Firebase entry/quiz guard checked read-only. New real quiz/profile persistence was not performed while the user choice was unanswered; no new real generation success is claimed.

@@ -25,9 +25,9 @@ function delay(ms, signal) {
 
 function failedJobError(status) {
   const serverMessage = status.error_message || 'AI 일정 생성에 실패했습니다.';
-  const message = /validation errors?|picked_by|Traceback|pydantic/i.test(serverMessage)
-    ? '추천 일정의 정보가 올바르지 않아 생성하지 못했어요. 다시 시도해 주세요.'
-    : serverMessage;
+  const message = status.error_code === 'UNSUPPORTED_CITY'
+    ? '이 여행지는 아직 일정 생성을 지원하지 않아요. 여행지를 확인해 주세요.'
+    : '추천 일정을 완성하지 못했어요. 잠시 후 다시 시도해 주세요.';
   return new GenerationError(message, { status: 500, code: status.error_code || 'GENERATION_FAILED', details: { serverMessage } });
 }
 
@@ -67,6 +67,14 @@ export function createItineraryGenerationClient(api) {
       checkAbort(signal);
       const readiness = generationReadiness({ trip, profile, invitations, userId });
       if (!readiness.ready) throw new GenerationError(readiness.message, { code: readiness.code, details: readiness.progress });
+      // Reconcile other clients before an automatic submission, even for terminal jobs.
+      const jobs = await api.getGenerationJobs(tripId);
+      checkAbort(signal);
+      if (!Array.isArray(jobs)) throw new GenerationError('일정 생성 현황을 다시 불러와 주세요.');
+      const running = jobs.find(job => job.status === 'PENDING' || job.status === 'RUNNING');
+      const existing = running ?? (options.automatic ? jobs[0] : null);
+      if (existing) return pollGenerationJobUntilComplete(tripId, existing.job_id, options);
+      if (!readiness.isOwner) throw new GenerationError('여행 방장이 일정을 생성할 때까지 기다려 주세요.', { code: 'OWNER_REQUIRED' });
       const request = readiness.memberCount === 1
         ? { ...payload, conditions: { ...payload?.conditions, companion: '혼자' } }
         : payload;

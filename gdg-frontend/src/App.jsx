@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 import { quizPhoto } from "./data/travelPhotos.js";
-import { preferenceProgress, generationReadiness } from "./services/generationReadiness.js";
+import { preferenceProgress, generationReadiness, isTripOwner } from "./services/generationReadiness.js";
+import { readTripConditions, saveTripConditions } from "./services/tripConditions.js";
 import MainApp from "./features/main/MainApp.jsx";
 import {
   pollGenerationJobUntilComplete,
@@ -585,7 +586,7 @@ function InviteSentScreen({ invitation, displayName, dates, onDecline, onAccept,
   );
 }
 
-function CompanionWaitingScreen({ participants, onAllComplete, onGenerateNow, onAddInvite, canGenerateNow, autoStart }) {
+function CompanionWaitingScreen({ participants, onAllComplete, onGenerateNow, onAddInvite, canGenerateNow, autoStart, waitingForHost, errorMessage }) {
   useEffect(() => {
     if (!autoStart || !canGenerateNow) return undefined;
 
@@ -602,7 +603,8 @@ function CompanionWaitingScreen({ participants, onAllComplete, onGenerateNow, on
   return (
     <main className="phone-screen companion-waiting-screen">
       <img className="waiting-hourglass" src={waitingHourglass} alt="모래시계" />
-      <h1>친구들의 취향 조사를<br />기다리고 있어요.</h1>
+      <h1>{waitingForHost ? <>방장이 일정을<br />준비하고 있어요.</> : <>친구들의 취향 조사를<br />기다리고 있어요.</>}</h1>
+      {errorMessage && <p className="api-error-banner" role="alert">{errorMessage}</p>}
       <div className="participant-list" aria-label="동행인 취향 조사 현황">
         {participants.map((participant) => {
           const isComplete = participant.status === "complete";
@@ -1483,6 +1485,11 @@ function OnboardingApp({ initialScreen = "splash" }) {
       setTripDetail(detail);
       setSentInvitations(sent ?? []);
 
+      if (isTripOwner(detail, targetUserId)) {
+        try { setTripConditions(readTripConditions(window.localStorage, targetUserId, detail)); }
+        catch { setTripConditions(readTripConditions(null, targetUserId, detail)); }
+      }
+
       if ((jobs ?? []).length > 0) markGenerationAttempt(tripId);
 
       const activeMeta = (itineraries ?? []).find((item) => item.status === "ACTIVE");
@@ -1543,7 +1550,7 @@ function OnboardingApp({ initialScreen = "splash" }) {
       setQuizSelections(progress.selections);
       if (!progress.complete) {
         setQuizStep(progress.firstMissingStep);
-        setQuizReturnTarget("survey");
+        setQuizReturnTarget((myTrips ?? []).length > 0 ? "workspace" : "survey");
         setScreen(loginResult?.is_new_user ? "welcome" : "quiz");
         return;
       }
@@ -1649,6 +1656,11 @@ function OnboardingApp({ initialScreen = "splash" }) {
         setScreen("inviteReceived");
         return;
       }
+      if (quizReturnTarget === "workspace" && trips.length > 0) {
+        const preferredTrip = trips.find(item => item.status === "CONFIRMED" || item.status === "PLANNING") ?? trips[0];
+        await loadTripWorkspace(preferredTrip.trip_id);
+        return;
+      }
       setScreen("detailIntro");
     } catch (error) {
       setScreenError(error instanceof Error ? error.message : "취향 저장에 실패했습니다.");
@@ -1684,6 +1696,9 @@ function OnboardingApp({ initialScreen = "splash" }) {
         budget: budgetLabelToAmount(tripConditions.budget),
         currency: "KRW",
       });
+
+      try { saveTripConditions(window.localStorage, currentUser?.id, created.trip_id, tripConditions); }
+      catch { setScreenError("여행 조건은 현재 화면에서 유지되지만 이 기기에 저장하지 못했어요."); }
 
       const [detail, myTrips] = await Promise.all([
         getTripDetail(created.trip_id),
@@ -1787,7 +1802,7 @@ function OnboardingApp({ initialScreen = "splash" }) {
     }
   };
 
-  const startAiGeneration = useCallback(async () => {
+  const startAiGeneration = useCallback(async ({ automatic = false } = {}) => {
     if (!activeTrip?.trip_id) return;
     if (generationStartRef.current && !generationStartRef.current.signal.aborted) return;
 
@@ -1817,6 +1832,7 @@ function OnboardingApp({ initialScreen = "splash" }) {
         },
         {
           userId: currentUser?.id,
+          automatic,
           signal: controller.signal,
           onStatusChange: (status) => setActiveJobStatus(status),
         },
@@ -1838,6 +1854,7 @@ function OnboardingApp({ initialScreen = "splash" }) {
       if (generationStartRef.current === controller) generationStartRef.current = null;
     }
   }, [activeTrip, tripConditions, tripDetail?.members, currentUser?.id, syncItineraryFromDetail, markGenerationAttempt]);
+  const startAutomaticGeneration = useCallback(() => startAiGeneration({ automatic: true }), [startAiGeneration]);
 
   // CompanionWaitingScreen 폴링
   useEffect(() => {
@@ -2130,9 +2147,11 @@ function OnboardingApp({ initialScreen = "splash" }) {
       <ScreenFrame>
         <CompanionWaitingScreen
           participants={waitingParticipants}
-          onAllComplete={startAiGeneration}
-          canGenerateNow={readiness.ready}
+          onAllComplete={startAutomaticGeneration}
+          canGenerateNow={readiness.ready && readiness.isOwner}
           autoStart={!attemptedGenerationTrips.has(activeTrip?.trip_id)}
+          waitingForHost={readiness.ready && !readiness.isOwner}
+          errorMessage={screenError}
           onGenerateNow={startAiGeneration}
           onAddInvite={() => {
             setInviteReturnTarget("waiting");
@@ -2180,7 +2199,7 @@ function OnboardingApp({ initialScreen = "splash" }) {
           onDeleteItem={handleDeleteItineraryItem}
           onSearchPlaces={searchPlaces}
           onStart={handleActivateItinerary}
-          onRegenerate={startAiGeneration}
+          onRegenerate={isTripOwner(tripDetail, currentUser?.id) ? startAiGeneration : undefined}
           isActivating={isSubmitting}
           errorMessage={screenError}
         />

@@ -37,3 +37,18 @@ test('one ready companion cannot bypass an unfinished member or pending invitati
  assert.equal(generationReadiness({...ready,userId:'removed-user'}).ready,false);
  assert.equal(generationReadiness({...ready,trip:{members:[{user_id:'me',has_preference:'false'}]}}).ready,false);
 });
+
+test('unknown saved option keys cannot be hidden by a valid choice in the same answer',()=>{
+ const bad=structuredClone(completeProfile);bad.profile_data.answers[0].selected_option_keys.push('INVALID');
+ const progress=preferenceProgress(bad);
+ assert.equal(progress.complete,false);assert.equal(progress.firstMissingStep,0);assert.deepEqual(progress.selections[0],[3]);
+});
+test('backend-supported legacy scenic-train answers are accepted for repair and generation',()=>{
+ const legacy=structuredClone(completeProfile);legacy.profile_data.answers[2]={question_key:'q3',selected_option_keys:['풍경열차탐방']};
+ assert.equal(preferenceProgress(legacy).complete,true);assert.deepEqual(preferenceProgress(legacy).selections[2],[2]);
+});
+test('automatic generation ownership is identified separately from profile readiness',()=>{
+ assert.equal(generationReadiness({...ready,trip:{members:[{user_id:'me',has_preference:true,role:'OWNER'}]}}).isOwner,true);
+ const member=generationReadiness({...ready,trip:{members:[{user_id:'me',has_preference:true,role:'MEMBER'},{user_id:'host',has_preference:true,role:'OWNER'}]}});
+ assert.equal(member.ready,true);assert.equal(member.isOwner,false);
+});

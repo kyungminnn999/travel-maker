@@ -1,0 +1,110 @@
+{
+  "kind": "local HTTP double with actual App/travelApi/apiClient",
+  "quizPut": [
+    {
+      "quiz_version": "v1.0",
+      "answers": [
+        {
+          "question_key": "Q_DESTINATION",
+          "selected_option_keys": [
+            "MOUNTAIN"
+          ]
+        },
+        {
+          "question_key": "Q_PLACE",
+          "selected_option_keys": [
+            "LANDMARK"
+          ]
+        },
+        {
+          "question_key": "Q_TIME",
+          "selected_option_keys": [
+            "EXHIBITION"
+          ]
+        },
+        {
+          "question_key": "Q_FOOD",
+          "selected_option_keys": [
+            "LOCAL_FOOD"
+          ]
+        },
+        {
+          "question_key": "Q_EVENING",
+          "selected_option_keys": [
+            "LOCAL_PUB"
+          ]
+        },
+        {
+          "question_key": "Q_ACCOMMODATION",
+          "selected_option_keys": [
+            "CAMPGROUND"
+          ]
+        },
+        {
+          "question_key": "Q_EXPERIENCE",
+          "selected_option_keys": [
+            "LOCAL_FESTIVAL"
+          ]
+        },
+        {
+          "question_key": "Q_FREE_TIME",
+          "selected_option_keys": [
+            "SHOPPING"
+          ]
+        },
+        {
+          "question_key": "Q_RELAXATION",
+          "selected_option_keys": [
+            "MEDITATION_YOGA"
+          ]
+        }
+      ]
+    }
+  ],
+  "tripPosts": [
+    {
+      "title": "도쿄 여행",
+      "destination": "도쿄",
+      "start_date": "2026-12-02",
+      "end_date": "2026-12-04",
+      "budget": 2000000,
+      "currency": "KRW"
+    }
+  ],
+  "generationPosts": [
+    {
+      "destination": "일본",
+      "include_budget_optimization": true,
+      "conditions": {
+        "companion": "혼자",
+        "transport": "렌트카",
+        "budget": "100만원-200만원",
+        "tempo": "여유"
+      }
+    },
+    {
+      "destination": "일본",
+      "include_budget_optimization": true,
+      "conditions": {
+        "companion": "혼자",
+        "transport": "렌트카",
+        "budget": "100만원-200만원",
+        "tempo": "여유"
+      }
+    }
+  ],
+  "activationCount": 1,
+  "itemPatches": [
+    {
+      "path": "/api/v1/trips/96eeb236-70cf-5877-ad43-164895e4ddb4/itinerary-items/4f0acabc-23b4-5a9e-b00c-5a1039de120c",
+      "body": {
+        "title": "검증 후 수정된 우에노",
+        "start_time": "10:00",
+        "end_time": "11:30",
+        "estimated_cost": 1200
+      }
+    }
+  ],
+  "reloadTitleAndVisitConfirmed": true,
+  "realAccountChanged": false
+}
